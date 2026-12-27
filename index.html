@@ -333,9 +333,6 @@ const TABLE_COLUMNS_META = [
   { cls: "col-mode", label: "MODE" }, { cls: "col-sdreceipt", label: "SD RECEIPT / SLIP" }, { cls: "col-location", label: "KENDRA LOCATION" },
   { cls: "col-lat", label: "LAT" }, { cls: "col-long", label: "LONG" }, { cls: "col-gps", label: "GPS / Map" }, { cls: "col-meta", label: "By / Lock" }
 ];
-  यह रहा **भाग 2 / 2**। इसे Part 1 के ठीक नीचे पेस्ट करें और फाइल को `index.html` नाम से सेव करें:
-
-```javascript
 let rolePermissions = JSON.parse(localStorage.getItem(`${APP_PREFIX}_role_perms`) || "null") || { adminPass: DEFAULT_ADMIN_PASSCODE, op1: { pass: "", blocks: ["ALL"] }, op2: { pass: "", blocks: ["ALL"] } };
 let hiddenCols = JSON.parse(localStorage.getItem(`${APP_PREFIX}_hidden_cols`) || "[]");
 let auditLog = JSON.parse(localStorage.getItem(`${APP_PREFIX}_audit_log`) || "[]");
