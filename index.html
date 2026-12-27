@@ -1,0 +1,1774 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ग्राम पंचायत सेवा सेतु केंद्र लाइव डेटा एंट्री एवं एडमिन मर्ज पोर्टल</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <style>
+    :root { --primary:#1e40af; --op1:#0369a1; --op2:#0f766e; --admin:#6d28d9; --success:#15803d; --warning:#b45309; --danger:#b91c1c; --bg:#f1f5f9; --card:#ffffff; --border:#cbd5e1; --text:#0f172a; --muted:#475569; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); font-size: 13.5px; }
+    .topbar { background: linear-gradient(135deg, #0f172a, #1e3a8a); color: #fff; padding: 12px 18px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.18); }
+    .topbar.role-op1 { background: linear-gradient(135deg, #0c4a6e, #0284c7); }
+    .topbar.role-op2 { background: linear-gradient(135deg, #134e4a, #0d9488); }
+    .topbar.role-admin { background: linear-gradient(135deg, #3b0764, #6d28d9); }
+    .brand h1 { margin: 0; font-size: 17px; font-weight: 700; }
+    .brand p { margin: 3px 0 0; font-size: 12px; opacity: 0.9; }
+    .role-panel { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; background: rgba(255,255,255,0.14); padding: 7px 11px; border-radius: 10px; }
+    .role-panel label { font-size: 12px; font-weight: 600; }
+    .role-panel select, .role-panel input { padding: 5px 9px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.3); background: #fff; color: #0f172a; font-size: 12.5px; font-weight: 600; }
+    .upper-input { text-transform: uppercase; }
+    .lower-input { text-transform: lowercase; }
+    .container { max-width: 100%; margin: 12px auto; padding: 0 12px 36px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 12px; margin-bottom: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(155px, 1fr)); gap: 10px; margin-bottom: 12px; }
+    .stat-box { background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 9px 12px; border-left: 4px solid var(--primary); }
+    .stat-box.green { border-left-color: var(--success); }
+    .stat-box.red { border-left-color: var(--danger); background: #fff5f5; }
+    .stat-box.purple { border-left-color: var(--admin); }
+    .stat-box.teal { border-left-color: var(--op2); }
+    .stat-title { font-size: 11.5px; color: var(--muted); font-weight: 600; }
+    .stat-val { font-size: 20px; font-weight: 800; margin-top: 2px; }
+    .stat-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+    .btn-group { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    button, .btn { cursor: pointer; border: none; border-radius: 7px; padding: 7px 11px; font-size: 12.2px; font-weight: 600; display: inline-flex; align-items: center; gap: 5px; transition: all 0.15s ease; }
+    button:hover { opacity: 0.92; transform: translateY(-1px); }
+    button:active { transform: translateY(0); }
+    .btn-primary { background: #1d4ed8; color: #fff; }
+    .btn-success { background: #15803d; color: #fff; }
+    .btn-teal { background: #0f766e; color: #fff; }
+    .btn-purple { background: #6d28d9; color: #fff; }
+    .btn-amber { background: #d97706; color: #fff; }
+    .btn-dark { background: #334155; color: #fff; }
+    .btn-danger { background: #dc2626; color: #fff; }
+    .btn-outline { background: #fff; color: #1e293b; border: 1px solid #94a3b8; }
+    .admin-only-el { display: none; }
+    .autobackup-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; background: #f8fafc; border: 1px dashed #94a3b8; border-radius: 8px; padding: 8px 11px; margin-top: 9px; font-size: 12px; }
+    .status-pill { display: inline-flex; align-items: center; gap: 6px; background: #dcfce7; color: #166534; padding: 4px 10px; border-radius: 999px; font-weight: 600; font-size: 11.5px; }
+    .status-pill.warn { background: #fef3c7; color: #92400e; }
+    .status-pill.err { background: #fee2e2; color: #991b1b; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: #16a34a; display: inline-block; }
+    .dot.warn { background: #d97706; }
+    .dot.err { background: #dc2626; }
+    .filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(155px, 1fr)); gap: 9px; align-items: end; }
+    .field label { display: block; font-size: 11.5px; font-weight: 600; color: var(--muted); margin-bottom: 3px; }
+    .field input, .field select { width: 100%; padding: 6px 9px; border: 1px solid var(--border); border-radius: 6px; font-size: 12.5px; background: #fff; }
+    .field input.invalid { border-color: #dc2626; background: #fef2f2; }
+    .table-wrap { overflow-x: auto; max-height: 68vh; border: 1px solid var(--border); border-radius: 8px; background: #fff; position: relative; }
+    table { width: 100%; border-collapse: separate; border-spacing: 0; min-width: 2800px; }
+    thead th { position: sticky; top: 0; z-index: 5; background: #1e293b; color: #fff; font-size: 11px; font-weight: 700; text-align: left; padding: 9px 6px; border-right: 1px solid #334155; border-bottom: 1px solid #334155; white-space: nowrap; }
+    tbody td { padding: 4px 5px; border-bottom: 1px solid #e2e8f0; border-right: 1px solid #e2e8f0; vertical-align: middle; font-size: 12.5px; background: #fff; }
+    tbody tr.row-empty td { background: #fef2f2; border-bottom-color: #fecaca; border-right-color: #fecaca; }
+    tbody tr.row-empty td:first-child { border-left: 4px solid #dc2626; }
+    tbody tr.row-empty:hover td { background: #fee2e2; }
+    tbody tr.row-filled td { background: #f0fdf4; }
+    tbody tr.row-filled td:first-child { border-left: 4px solid #16a34a; }
+    tbody tr.row-filled:hover td { background: #dcfce7; }
+    tbody tr.row-extra.row-filled td { background: #ecfdf5; }
+    tbody tr.row-extra.row-filled td:first-child { border-left: 4px solid #0284c7; }
+    thead th.action-col { position: sticky; top: 0; right: 0; z-index: 12; background: #1e293b; box-shadow: -3px 0 6px rgba(0,0,0,0.2); }
+    tbody td.action-col { position: sticky; right: 0; z-index: 4; box-shadow: -3px 0 6px rgba(0,0,0,0.08); }
+    td input, td select { width: 100%; padding: 5px 6px; border: 1px solid #cbd5e1; border-radius: 5px; font-size: 12px; background: #fff; transition: border-color 0.15s; }
+    td input:focus, td select:focus { outline: none; border-color: #2563eb; box-shadow: 0 0 0 2px rgba(37,99,235,0.18); }
+    td input.invalid { border-color: #dc2626; background: #fef2f2; }
+    td input.autofilled-flash, .modal input.autofilled-flash { border-color: #16a34a; background: #dcfce7; }
+    .pdf-cell { display: flex; flex-direction: column; gap: 3px; min-width: 148px; }
+    .pdf-pill { display: inline-block; background: #dcfce7; color: #166534; border: 1px solid #86efac; border-radius: 5px; padding: 2px 6px; font-size: 10.5px; font-weight: 700; max-width: 155px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .pdf-btns { display: flex; gap: 3px; flex-wrap: nowrap; }
+    .btn-pdf-up { background: #fff; color: #1e3a8a; border: 1px dashed #3b82f6; padding: 4px 7px; font-size: 11px; border-radius: 5px; font-weight: 700; justify-content: center; width: 100%; }
+    .btn-pdf-up:hover { background: #eff6ff; }
+    .combo-wrap { display: flex; align-items: stretch; width: 100%; }
+    .combo-wrap input { border-top-right-radius: 0 !important; border-bottom-right-radius: 0 !important; border-right: none !important; flex: 1; min-width: 0; }
+    .dd-btn { padding: 0 7px !important; border: 1px solid #cbd5e1 !important; border-top-left-radius: 0 !important; border-bottom-left-radius: 0 !important; border-top-right-radius: 5px !important; border-bottom-right-radius: 5px !important; background: #e2e8f0 !important; color: #1e293b !important; font-size: 11px !important; font-weight: 800; flex-shrink: 0; }
+    .dd-btn:hover { background: #cbd5e1 !important; transform: none !important; }
+    .combo-popover { display: none; position: fixed; z-index: 300; width: 370px; max-width: 94vw; background: #fff; border: 1px solid #94a3b8; border-radius: 9px; box-shadow: 0 14px 36px rgba(15, 23, 42, 0.28); overflow: hidden; flex-direction: column; }
+    .combo-popover.open { display: flex; }
+    .combo-pop-head { background: #1e293b; color: #fff; padding: 7px 10px; font-size: 12px; font-weight: 700; display: flex; justify-content: space-between; align-items: center; }
+    .combo-pop-search { padding: 7px; background: #f8fafc; border-bottom: 1px solid #e2e8f0; }
+    .combo-pop-search input { width: 100%; padding: 6px 8px; border: 1px solid #94a3b8; border-radius: 6px; font-size: 12.5px; text-transform: uppercase; }
+    .combo-pop-list { max-height: 245px; overflow-y: auto; }
+    .combo-item { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 6px 9px; border-bottom: 1px solid #f1f5f9; cursor: pointer; font-size: 12px; }
+    .combo-item:hover { background: #eff6ff; }
+    .combo-item-text { flex: 1; font-weight: 700; word-break: break-word; }
+    .combo-item-sub { display: block; font-size: 10.5px; font-weight: 500; color: #475569; margin-top: 1px; }
+    .combo-item-actions { display: flex; gap: 3px; flex-shrink: 0; }
+    .combo-act-btn { padding: 2px 5px !important; font-size: 11px !important; border-radius: 4px !important; border: 1px solid #cbd5e1 !important; background: #fff !important; color: #0f172a !important; }
+    .combo-act-btn.del { color: #b91c1c !important; border-color: #fecaca !important; background: #fef2f2 !important; }
+    .combo-pop-add { display: flex; gap: 5px; padding: 7px; background: #f8fafc; border-top: 1px solid #cbd5e1; }
+    .combo-pop-add input { flex: 1; padding: 5px 7px; border: 1px solid #94a3b8; border-radius: 5px; font-size: 12px; text-transform: uppercase; }
+    .badge { display: inline-block; padding: 2px 6px; border-radius: 999px; font-size: 10.5px; font-weight: 700; }
+    .b-op1 { background: #e0f2fe; color: #0369a1; }
+    .b-op2 { background: #ccfbf1; color: #0f766e; }
+    .b-admin { background: #ede9fe; color: #6d28d9; }
+    .b-empty { background: #fee2e2; color: #b91c1c; }
+    .b-extra { background: #dbeafe; color: #1e40af; font-size: 10px; margin-left: 3px; }
+    .row-actions { display: flex; gap: 4px; align-items: center; white-space: nowrap; }
+    .btn-mini { padding: 4px 7px; font-size: 11px; border-radius: 5px; border: 1px solid #94a3b8; background: #fff; color: #0f172a; font-weight: 700; }
+    .btn-mini.add { background: #2563eb; border-color: #1d4ed8; color: #fff; }
+    .btn-mini.del { background: #fef2f2; border-color: #fca5a5; color: #b91c1c; }
+    .pagination { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-top: 10px; }
+    .modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.58); z-index: 100; align-items: center; justify-content: center; padding: 16px; }
+    .modal-backdrop.open { display: flex; }
+    .modal { background: #fff; border-radius: 12px; max-width: 880px; width: 100%; max-height: 92vh; overflow-y: auto; box-shadow: 0 20px 50px rgba(0,0,0,0.3); padding: 20px; }
+    .modal.modal-sm { max-width: 420px; }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 10px; margin-bottom: 14px; }
+    .modal-header h2 { margin: 0; font-size: 17px; }
+    .close-btn { background: #e2e8f0; color: #0f172a; padding: 5px 10px; border-radius: 6px; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    @media (max-width: 640px) { .form-grid { grid-template-columns: 1fr; } }
+    .snapshot-list { max-height: 270px; overflow-y: auto; border: 1px solid var(--border); border-radius: 8px; }
+    .snapshot-item { display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; border-bottom: 1px solid #e2e8f0; font-size: 12.5px; gap: 8px; }
+    .snapshot-item:last-child { border-bottom: none; }
+    .info-banner { background: #eff6ff; border: 1px solid #bfdbfe; color: #1e3a8a; padding: 9px 12px; border-radius: 8px; font-size: 12.5px; margin-bottom: 12px; line-height: 1.5; }
+    .tab-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+    .tab-btn { background: #e2e8f0; color: #0f172a; padding: 6px 11px; border-radius: 6px; font-size: 12px; }
+    .tab-btn.active { background: #1d4ed8; color: #fff; }
+    .sub-box { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px 12px; margin-bottom: 12px; }
+    .sub-box h4 { margin: 0 0 8px; font-size: 13px; color: #0f172a; }
+    .pass-error { color: #b91c1c; background: #fef2f2; border: 1px solid #fecaca; padding: 7px 10px; border-radius: 6px; font-size: 12.5px; font-weight: 600; margin-top: 8px; display: none; }
+    .ok-box { display:none; background:#f0fdf4; border:1px solid #86efac; padding:9px 11px; border-radius:8px; margin-top:8px; font-size:12.5px; }
+    .toast { position: fixed; bottom: 20px; right: 20px; background: #0f172a; color: #fff; padding: 11px 16px; border-radius: 8px; font-size: 13px; font-weight: 600; z-index: 400; box-shadow: 0 8px 24px rgba(0,0,0,0.25); display: none; }
+    .print-only-header { display: none; }
+    .print-val { display: none; text-transform: uppercase; }
+    .print-val.pv-email { text-transform: lowercase; }
+    @media print {
+      @page { size: A4 landscape; margin: 5mm; }
+      body { background: #fff; font-size: 7px; }
+      .no-print { display: none !important; }
+      .print-only-header { display: block; text-align: center; margin-bottom: 5px; border-bottom: 2px solid #000; padding-bottom: 3px; }
+      .container { max-width: 100%; margin: 0; padding: 0; }
+      .card { border: none; box-shadow: none; padding: 0; margin: 0; }
+      .table-wrap { max-height: none; overflow: visible; border: none; }
+      table { min-width: 100%; font-size: 6.2px; border-collapse: collapse; }
+      thead th { background: #e2e8f0 !important; color: #000 !important; border: 1px solid #000; padding: 1.5px; position: static; font-size: 5.8px; }
+      tbody td { border: 1px solid #444 !important; padding: 1.5px; background: #fff !important; }
+      tbody tr.row-empty td:first-child, tbody tr.row-filled td:first-child { border-left: 1px solid #444 !important; }
+      td input, td select, .dd-btn, .action-col, .meta-col, .b-extra, .pdf-cell { display: none !important; }
+      .print-val { display: inline !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <datalist id="blockDatalist"></datalist>
+  <input type="file" id="sharedPdfUploadInput" accept="application/pdf,.pdf" style="display:none;" onchange="handleSharedPdfSelected(this)" />
+
+  <div class="combo-popover no-print" id="comboPopover">
+    <div class="combo-pop-head"><span id="comboTitle">लिस्ट चुनें</span><button class="btn-mini" style="padding:2px 6px;" onclick="closeComboPopover()">✖</button></div>
+    <div class="combo-pop-search"><input type="text" id="comboSearchInput" placeholder="🔍 सर्च करें या पेस्ट करें..." oninput="forceUpperCase(this); renderComboItems()" /></div>
+    <div class="combo-pop-list" id="comboItemsList"></div>
+    <div class="combo-pop-add">
+      <input type="text" id="comboAddInput" placeholder="नया जोड़ें (Add New)..." oninput="forceUpperCase(this)" onkeydown="if(event.key==='Enter'){event.preventDefault(); addItemFromPopover();}" />
+      <button class="btn-primary" style="padding:5px 9px; font-size:11.5px;" onclick="addItemFromPopover()">➕ Add</button>
+    </div>
+  </div>
+
+  <header class="topbar role-op1 no-print" id="topbar">
+    <div class="brand">
+      <h1>ग्राम पंचायत एवं सेवा सेतु केंद्र लाइव डेटा एंट्री पोर्टल (Kabirdham)</h1>
+      <p id="roleSubtitle">मोड: Operator 1 — लाइव सिंक + सेवा सेतु ID ऑटो-फिल + एग्रीमेंट PDF</p>
+    </div>
+    <div class="role-panel">
+      <label for="activeRole">यूज़र / रोल चुनें:</label>
+      <select id="activeRole" onchange="handleRoleSelectChange(this.value)">
+        <option value="op1">Operator 1 (डेटा एंट्री 1)</option>
+        <option value="op2">Operator 2 (डेटा एंट्री 2)</option>
+        <option value="admin">🔒 Admin (मेन मास्टर - मर्ज व सेटअप)</option>
+      </select>
+      <input type="text" id="operatorDisplayName" class="upper-input" placeholder="ऑपरेटर का नाम लिखें" style="width:165px;" oninput="forceUpperCase(this)" onchange="saveProfileMeta()" />
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="print-only-header">
+      <h2 style="margin:0;">ग्राम पंचायत वार सेवा सेतु केंद्र एवं संचालक विवरण रिपोर्ट</h2>
+      <div id="printMetaInfo" style="font-size:11px; margin-top:4px;"></div>
+    </div>
+
+    <div class="info-banner no-print" id="workflowBanner">
+      <strong>स्मार्ट ऑटो-फिल व नियम निर्देश:</strong>
+      <span id="workflowText">आप अभी <b>Operator 1</b> मोड में हैं। <b style="color:#b91c1c;">नियम: जिन पंक्तियों में कोई एंट्री नहीं है वे लाल (Red) दिखेंगी</b> और डेटा भरते ही हरी (Green) हो जाएँगी। <b>SD DEPOSIT DATE</b> का फॉर्मेट <b>DD/MM/YYYY</b> रखें। हर ऑपरेटर का <b>एग्रीमेंट PDF</b> सीधे टेबल से अपलोड करें व <b>📥 ऑपरेटर PDFs (.zip)</b> से डाउनलोड करें।</span>
+    </div>
+
+    <div class="stats-grid no-print">
+      <div class="stat-box"><div class="stat-title">कुल ग्राम पंचायत</div><div class="stat-val" id="statTotal">471</div><div class="stat-sub" id="statTotalRows">कुल पंक्तियाँ: 471</div></div>
+      <div class="stat-box green"><div class="stat-title">भरी हुई पंचायतें (Green)</div><div class="stat-val" id="statFilled">0</div><div class="stat-sub" id="statPercent">0% पूर्ण | कुल केंद्र एंट्री: 0</div></div>
+      <div class="stat-box red"><div class="stat-title" style="color:#b91c1c;">खाली / शेष पंचायतें (Red)</div><div class="stat-val" style="color:#b91c1c;" id="statPending">471</div><div class="stat-sub">एंट्री बाकी है (Red Rows)</div></div>
+      <div class="stat-box purple"><div class="stat-title">एग्रीमेंट PDF / अटल / SD जमा</div><div class="stat-val" id="statPdfCount">0 PDF</div><div class="stat-sub" id="statPvtgNo">PVTG: 0 | अटल: 0 | SD: 0</div></div>
+      <div class="stat-box teal"><div class="stat-title">एंट्री सोर्स (ऑपरेटर अनुसार)</div><div class="stat-val" style="font-size:14px; line-height:1.4;" id="statSources">Op1: 0 | Op2: 0 | Adm: 0</div><div class="stat-sub">लाइव मर्ज ट्रैकिंग</div></div>
+    </div>
+
+    <div class="card no-print">
+      <div class="toolbar">
+        <div class="btn-group">
+          <button class="btn-primary" onclick="pullFromCloud(true)">🔄 लाइव सिंक (Sync Now)</button>
+          <button class="btn-teal" onclick="openExcelImportModal()">📥 Excel Import (.xlsx/.csv)</button>
+          <button class="btn-amber" onclick="downloadImportFormatAllGps()">📄 Excel Format डाउनलोड</button>
+          <button class="btn-outline" onclick="downloadBackup()">💾 Backup (.json)</button>
+          <button class="btn-purple" onclick="openRestoreModal()">📥 Restore / Merge</button>
+          <button class="btn-amber admin-only-el" id="btnGpManager" onclick="openGpManagerModal()">🏘️ पंचायत / ब्लॉक मैनेजर</button>
+          <button class="btn-outline admin-only-el" id="btnListManager" onclick="openListManagerModal('sewaSetuId')">📋 ड्रॉपडाउन / सेवा सेतु ID मैनेजर</button>
+          <button class="btn-dark admin-only-el" id="btnCloudSetup" onclick="openCloudSetupModal()">☁️ Google Sheet सेटअप</button>
+          <button class="btn-outline" onclick="openSnapshotModal()">🕒 हिस्ट्री (<span id="snapCount">0</span>)</button>
+        </div>
+        <div class="btn-group">
+          <button class="btn-purple" onclick="bulkDownloadOperatorPdfs()">📥 ऑपरेटर PDFs (.zip)</button>
+          <button class="btn-success" onclick="exportExcel()">📊 Excel निकालें (.xlsx)</button>
+          <button class="btn-danger" onclick="exportPDF()">📄 PDF डाउनलोड करें</button>
+          <button class="btn-dark" onclick="printTable()">🖨️ प्रिंट करें</button>
+        </div>
+      </div>
+
+      <div class="autobackup-bar">
+        <div class="btn-group">
+          <span class="status-pill" id="cloudPill"><span class="dot" id="cloudDot"></span> <span id="cloudStatus">Local Mode (Auto-Save चालू)</span></span>
+          <span class="status-pill"><span class="dot"></span> <span id="saveStatus">Auto-Save चालू | लाल रो = खाली</span></span>
+          <label style="display:inline-flex; align-items:center; gap:5px; cursor:pointer;"><input type="checkbox" id="autoSnapToggle" checked onchange="saveSettings()" /> ऑटो स्नैपशॉट</label>
+          <label style="display:inline-flex; align-items:center; gap:5px; cursor:pointer;"><input type="checkbox" id="autoDownloadToggle" onchange="saveSettings()" /> ऑटो फाइल डाउनलोड (.json)</label>
+        </div>
+        <div class="btn-group">
+          <button class="btn-outline" style="padding:5px 10px; font-size:12px;" onclick="createSnapshot(true)">⚡ स्नैपशॉट लें</button>
+          <button class="btn-outline admin-only-el" style="padding:5px 10px; font-size:12px; color:#b91c1c; border-color:#fca5a5;" onclick="clearCurrentRoleData()">🗑️ डेटा रीसेट</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card no-print">
+      <div class="filters">
+        <div class="field"><label>खोजें (पंचायत / तहसील / कोड / संचालक / ID / UTR / मोबाइल / ईमेल)</label><input type="text" id="searchInput" placeholder="नाम, तहसील, ID, UTR या कोड खोजें..." oninput="resetPageAndRender()" /></div>
+        <div class="field"><label>ब्लॉक (Block)</label><select id="blockFilter" onchange="resetPageAndRender()"></select></div>
+        <div class="field"><label>तहसील (Tehsil)</label><select id="tehsilFilter" onchange="resetPageAndRender()"><option value="ALL">सभी तहसील</option></select></div>
+        <div class="field">
+          <label>एंट्री / PDF स्टेटस</label>
+          <select id="statusFilter" onchange="resetPageAndRender()">
+            <option value="ALL">सभी पंक्तियाँ</option>
+            <option value="FILLED">केवल भरी हुई (Green)</option>
+            <option value="PENDING">केवल खाली (Red / Pending)</option>
+            <option value="PDF_UPLOADED">केवल एग्रीमेंट PDF अपलोड वाले</option>
+            <option value="PDF_PENDING">केवल एग्रीमेंट PDF बाकी वाले</option>
+            <option value="MULTI">केवल मल्टी-केंद्र पंचायतें (1 से अधिक)</option>
+            <option value="op1">Operator 1 द्वारा भरी</option>
+            <option value="op2">Operator 2 द्वारा भरी</option>
+            <option value="admin">Admin द्वारा भरी</option>
+          </select>
+        </div>
+        <div class="field"><label>PVTG स्टेटस</label><select id="pvtgFilter" onchange="resetPageAndRender()"><option value="ALL">सभी</option><option value="YES">YES</option><option value="NO">NO</option></select></div>
+        <div class="field"><label>प्रिंट / एक्सपोर्ट / PDF स्कोप</label><select id="exportScope"><option value="ALL">सभी पंचायतें + अतिरिक्त केंद्र</option><option value="FILTERED">केवल फिल्टर की हुई पंक्तियाँ</option></select></div>
+        <div class="field"><label>पेज पर पंक्तियाँ</label><select id="pageSize" onchange="resetPageAndRender()"><option value="50">50 पंक्तियाँ</option><option value="100" selected>100 पंक्तियाँ</option><option value="200">200 पंक्तियाँ</option><option value="9999">सभी दिखाएं (All)</option></select></div>
+      </div>
+    </div>
+
+    <div class="card" style="padding:10px;">
+      <div class="table-wrap">
+        <table id="gpTable">
+          <thead>
+            <tr>
+              <th style="width:46px;">S.No.</th>
+              <th style="width:74px;">Block</th>
+              <th style="width:72px;">LGD Code</th>
+              <th style="width:138px;">Gram Panchayat</th>
+              <th style="width:148px;">TEHSIL</th>
+              <th style="width:76px;">PVTG</th>
+              <th style="width:105px;">AGREEMENT STATUS</th>
+              <th style="width:162px;">AGREEMENT PDF</th>
+              <th style="width:105px;">ATAL PANCHAYAT</th>
+              <th style="width:200px;">SEWA SETU KENDRA SANCHALAK NAME</th>
+              <th style="width:124px;">SEWA SETU ID</th>
+              <th style="width:138px;">CSC ID</th>
+              <th style="width:118px;">MOBILE NO.</th>
+              <th style="width:185px;">EMAIL ID</th>
+              <th style="width:105px;">SECURITY DEPOSIT</th>
+              <th style="width:155px;">BANK UTR NO</th>
+              <th style="width:130px;">SD DEPOSIT DATE</th>
+              <th style="width:115px;">SD DEPOSIT TIME</th>
+              <th style="width:108px;">MODE</th>
+              <th style="width:185px;">KENDRA LOCATION</th>
+              <th style="width:90px;">LAT</th>
+              <th style="width:90px;">LONG</th>
+              <th class="meta-col no-print" style="width:62px;">By</th>
+              <th class="action-col no-print" style="width:112px;">Add / Form</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody"></tbody>
+        </table>
+      </div>
+      <div class="pagination no-print">
+        <div id="pageInfo" style="font-size:13px; color:#475569; font-weight:600;"></div>
+        <div class="btn-group">
+          <button class="btn-outline" onclick="changePage(-1)">⬅️ पिछला पेज</button>
+          <button class="btn-outline" onclick="changePage(1)">अगला पेज ➡️</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Admin Passcode Modal -->
+  <div class="modal-backdrop no-print" id="adminPassModal">
+    <div class="modal modal-sm">
+      <div class="modal-header"><h2>🔒 Admin पासकोड दर्ज करें</h2><button class="close-btn" onclick="cancelAdminPasscode()">✖</button></div>
+      <p style="font-size:12.5px; color:#475569; margin-top:0;">Admin (मेन मास्टर) मोड खोलने के लिए पासकोड दर्ज करें:</p>
+      <div class="field"><label for="adminPassInput">पासकोड (Passcode):</label><input type="password" id="adminPassInput" inputmode="numeric" maxlength="12" placeholder="पासकोड लिखें..." onkeydown="if(event.key==='Enter'){event.preventDefault(); verifyAdminPasscode();}" /></div>
+      <label style="display:inline-flex; align-items:center; gap:5px; font-size:12px; margin-top:8px; cursor:pointer;"><input type="checkbox" onchange="document.getElementById('adminPassInput').type = this.checked ? 'text' : 'password'" /> पासकोड दिखाएं</label>
+      <div class="pass-error" id="adminPassError">❌ गलत पासकोड! कृपया सही पासकोड दर्ज करें।</div>
+      <div class="btn-group" style="margin-top:16px; justify-content:flex-end;"><button class="btn-outline" onclick="cancelAdminPasscode()">रद्द करें</button><button class="btn-purple" onclick="verifyAdminPasscode()">🔓 अनलॉक करें</button></div>
+    </div>
+  </div>
+
+  <!-- Cloud Sync Setup Modal -->
+  <div class="modal-backdrop no-print" id="cloudSetupModal">
+    <div class="modal">
+      <div class="modal-header"><h2>☁️ Google Sheet लाइव सिंक सेटअप</h2><button class="close-btn" onclick="closeModal('cloudSetupModal')">✖ बंद करें</button></div>
+      <div class="info-banner">अपनी Google Apps Script का Web App URL को <code>index.html</code> में ऊपर <code>DEFAULT_CLOUD_URL</code> में पेस्ट करें।</div>
+      <div class="field" style="margin-bottom:12px;"><label>Google Apps Script Web App URL:</label><input type="text" id="cloudUrlInput" placeholder="https://script.google.com/macros/s/....../exec" /></div>
+      <div class="btn-group" style="margin-bottom:12px;">
+        <button class="btn-primary" onclick="saveAndTestCloudUrl()">💾 URL सेव व टेस्ट करें</button>
+        <button class="btn-success" onclick="pushAllToCloudNow()">⬆️ पूरा डेटा Google Sheet पर भेजें</button>
+        <button class="btn-purple" onclick="pullFromCloud(true)">⬇️ Google Sheet से डेटा लाएं</button>
+      </div>
+      <div id="cloudTestResult" style="font-size:12.5px; color:#0f172a;"></div>
+    </div>
+  </div>
+
+  <!-- Quick Form Edit Modal -->
+  <div class="modal-backdrop no-print" id="formModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="formModalTitle">ग्राम पंचायत फॉर्म एंट्री</h2>
+        <div class="btn-group">
+          <button class="btn-outline admin-only-el" id="btnEditGpInModal" style="padding:5px 9px; font-size:12px;" onclick="editGpFromFormModal()">✏️ GP / Block / Code बदलें</button>
+          <button class="close-btn" onclick="closeModal('formModal')">✖ बंद करें</button>
+        </div>
+      </div>
+      <div id="formModalMeta" style="font-size:12px; color:#475569; margin-bottom:12px;"></div>
+      <div class="form-grid">
+        <div class="field"><label>TEHSIL (तहसील)</label><select id="m_tehsil"></select></div>
+        <div class="field"><label>PVTG GRAM PANCHAYAT YES/NO</label><select id="m_pvtg"><option value="">-- चुनें --</option><option value="YES">YES</option><option value="NO">NO</option></select></div>
+        <div class="field"><label>AGREEMENT STATUS (एग्रीमेंट स्टेटस)</label><select id="m_agreementStatus"><option value="">-- चुनें --</option><option value="YES">YES</option><option value="NO">NO</option></select></div>
+        <div class="field"><label>ATAL PANCHAYAT (अटल पंचायत)</label><select id="m_atalPanchayat"><option value="">-- चुनें --</option><option value="YES">YES</option><option value="NO">NO</option></select></div>
+        <div class="field"><label>SEWA SETU ID (चुनते ही संचालक विवरण ऑटो-फिल)</label><div class="combo-wrap"><input type="text" id="m_sewaSetuId" class="upper-input" oninput="forceUpperCase(this); autoFillModalBySewaSetuId(false, false)" onchange="autoFillModalBySewaSetuId(true, false)" placeholder="SEWA SETU ID चुनें या लिखें" /><button type="button" class="dd-btn" onclick="openComboPopover(this, 'sewaSetuId', 'modal')">▾</button></div></div>
+        <div class="field"><label>SEWA SETU KENDRA SANCHALAK NAME</label><div class="combo-wrap"><input type="text" id="m_operator" class="upper-input" oninput="forceUpperCase(this)" placeholder="संचालक का नाम चुनें या लिखें" /><button type="button" class="dd-btn" onclick="openComboPopover(this, 'operator', 'modal')">▾</button></div></div>
+        <div class="field"><label>CSC ID</label><div class="combo-wrap"><input type="text" id="m_cscId" class="upper-input" oninput="forceUpperCase(this)" placeholder="CSC ID चुनें या लिखें" /><button type="button" class="dd-btn" onclick="openComboPopover(this, 'cscId', 'modal')">▾</button></div></div>
+        <div class="field"><label>MOBILE NO. (10 अंक)</label><div class="combo-wrap"><input type="text" id="m_mobile" class="upper-input" maxlength="10" oninput="forceUpperCase(this)" placeholder="मोबाइल नंबर चुनें या लिखें" /><button type="button" class="dd-btn" onclick="openComboPopover(this, 'mobile', 'modal')">▾</button></div></div>
+        <div class="field"><label>EMAIL ID (ईमेल आईडी)</label><input type="email" id="m_email" class="lower-input" oninput="this.value = this.value.toLowerCase()" placeholder="example@gmail.com" /></div>
+        <div class="field"><label>SECURITY DEPOSIT (YES / NO)</label><select id="m_securityDeposit"><option value="">-- चुनें --</option><option value="YES">YES</option><option value="NO">NO</option></select></div>
+        <div class="field"><label>BANK UTR NO</label><input type="text" id="m_bankUtrNo" class="upper-input" oninput="forceUpperCase(this)" placeholder="BANK UTR NO दर्ज करें" /></div>
+        <div class="field"><label>SD DEPOSIT DATE (DD/MM/YYYY)</label><input type="text" id="m_sdDepositDate" maxlength="10" inputmode="numeric" placeholder="DD/MM/YYYY" oninput="handleModalDateInput(this, event)" onchange="this.value = normalizeDateStr(this.value); this.classList.toggle('invalid', !isValidDdMmYyyy(this.value))" /></div>
+        <div class="field"><label>SD DEPOSIT TIME</label><input type="time" id="m_sdDepositTime" /></div>
+        <div class="field"><label>MODE (ONLINE / OFFLINE)</label><select id="m_depositMode"><option value="">-- चुनें --</option><option value="ONLINE">ONLINE</option><option value="OFFLINE">OFFLINE</option></select></div>
+        <div class="field"><label>KENDRA LOCATION</label><div class="combo-wrap"><input type="text" id="m_location" class="upper-input" oninput="forceUpperCase(this)" placeholder="केंद्र लोकेशन चुनें या लिखें" /><button type="button" class="dd-btn" onclick="openComboPopover(this, 'location', 'modal')">▾</button></div></div>
+        <div class="field"><label>LAT (Latitude)</label><input type="text" id="m_lat" class="upper-input" inputmode="decimal" oninput="forceUpperCase(this)" placeholder="जैसे: 22.012345" /></div>
+        <div class="field"><label>LONG (Longitude)</label><input type="text" id="m_long" class="upper-input" inputmode="decimal" oninput="forceUpperCase(this)" placeholder="जैसे: 81.234567" /></div>
+        <div class="field" style="grid-column: 1 / -1;"><label>AGREEMENT PDF (ऑपरेटर एग्रीमेंट पीडीएफ)</label><div id="m_pdfBox" style="border:1px dashed #94a3b8; border-radius:6px; padding:7px 9px; background:#f8fafc;"></div></div>
+      </div>
+      <div class="btn-group" style="margin-top:16px; justify-content:space-between;">
+        <div class="btn-group"><button class="btn-outline" onclick="saveModalAndNext(-1)">⬅️ पिछली पंक्ति</button><button class="btn-amber" onclick="saveModalAndAddOperator()">➕ इसी GP में नया केंद्र जोड़ें</button></div>
+        <div class="btn-group"><button class="btn-success" onclick="saveModalForm(true)">✅ सेव करें</button><button class="btn-primary" onclick="saveModalAndNext(1)">सेव व अगली ➡️</button></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- GP / Block Manager Modal -->
+  <div class="modal-backdrop no-print" id="gpManagerModal">
+    <div class="modal">
+      <div class="modal-header"><h2>🏘️ Block, LGD Code व Gram Panchayat मैनेजर</h2><button class="close-btn" onclick="closeModal('gpManagerModal')">✖ बंद करें</button></div>
+      <div class="sub-box">
+        <h4 id="gpFormBoxTitle">➕ नई ग्राम पंचायत / नया ब्लॉक जोड़ें</h4>
+        <div class="filters" style="grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));">
+          <div class="field"><label>Block (चुनें या नया लिखें)</label><input type="text" id="gm_block" list="blockDatalist" placeholder="जैसे: Kawardha" /></div>
+          <div class="field"><label>LGD Code</label><input type="text" id="gm_code" placeholder="जैसे: 126599" /></div>
+          <div class="field"><label>Gram Panchayat Name</label><input type="text" id="gm_gp" class="upper-input" oninput="forceUpperCase(this)" placeholder="CAPITAL" /></div>
+          <div class="field"><label>S.No. (वैकल्पिक)</label><input type="number" id="gm_sno" placeholder="ऑटो" /></div>
+        </div>
+        <div class="btn-group" style="margin-top:9px;"><button class="btn-primary" id="gmSaveBtn" onclick="saveGpMasterItem()">➕ पंचायत जोड़ें</button><button class="btn-outline" id="gmCancelEditBtn" style="display:none;" onclick="resetGpManagerForm()">✖ एडिट रद्द करें</button></div>
+      </div>
+      <div class="sub-box">
+        <h4>✏️ पूरे Block का नाम बदलें (Rename Block)</h4>
+        <div class="btn-group"><select id="gm_oldBlock" style="padding:6px 9px; border:1px solid #cbd5e1; border-radius:6px;"></select><span>➡️</span><input type="text" id="gm_newBlock" placeholder="नया Block नाम लिखें" style="padding:6px 9px; border:1px solid #cbd5e1; border-radius:6px; flex:1;" /><button class="btn-amber" onclick="renameWholeBlock()">✏️ Block Rename करें</button></div>
+      </div>
+      <div class="btn-group" style="margin-bottom:8px;"><input type="text" id="gmSearch" placeholder="🔍 Block, LGD Code या Gram Panchayat खोजें..." style="flex:1; padding:6px 9px; border:1px solid #cbd5e1; border-radius:6px;" oninput="renderGpManagerList()" /><select id="gmBlockFilter" style="padding:6px 9px; border:1px solid #cbd5e1; border-radius:6px;" onchange="renderGpManagerList()"></select></div>
+      <div class="snapshot-list" id="gpManagerList"></div>
+      <div class="btn-group" style="margin-top:12px; justify-content:space-between;"><button class="btn-outline" style="color:#b91c1c; border-color:#fca5a5;" onclick="resetDefaultGps()">↺ डिफ़ॉल्ट 471 पंचायतें वापस लाएं</button><button class="btn-dark" onclick="closeModal('gpManagerModal')">बंद करें</button></div>
+    </div>
+  </div>
+
+  <!-- Excel Import Modal -->
+  <div class="modal-backdrop no-print" id="excelImportModal">
+    <div class="modal">
+      <div class="modal-header"><h2>📥 Excel Import (.xlsx / .xls / .csv) व Format Download</h2><button class="close-btn" onclick="closeModal('excelImportModal')">✖ बंद करें</button></div>
+      <div class="info-banner">
+        <strong>समर्थित Excel फॉर्मेट (SD DEPOSIT DATE: <code>DD/MM/YYYY</code>):</strong><br>
+        • कॉलम: <b><code>S.No.</code> | <code>Block</code> | <code>Local Body Code</code> | <code>Gram Panchayat & Equivalent</code> | <code>TEHSIL</code> | <code>PVTG GRAM PANCHAYAT YES/NO</code> | <code>AGREEMENT STATUS</code> | <code>ATAL PANCHAYAT</code> | <code>SEWA SETU KENDRA SANCHALAK NAME</code> | <code>SEWA SETU ID</code> | <code>CSC ID</code> | <code>MOBILE NUMBER</code> | <code>EMAIL ID</code> | <code>SECURITY DEPOSIT</code> | <code>BANK UTR NO</code> | <code>SD DEPOSIT DATE</code> | <code>SD DEPOSIT TIME</code> | <code>MODE</code> | <code>KENDRA LOCATION</code> | <code>LAT</code> | <code>LONG</code></b>
+      </div>
+      <div class="sub-box" style="background:#fffbeb; border-color:#fcd34d;">
+        <h4>📄 पहले इम्पोर्ट करने योग्य Excel फॉर्मेट डाउनलोड करें:</h4>
+        <div class="btn-group"><button class="btn-amber" onclick="downloadImportFormatAllGps()">📋 पूरी 471 पंचायतों का इम्पोर्ट फॉर्मेट (.xlsx)</button><button class="btn-outline" onclick="downloadSampleExcelTemplate()">📄 सैंपल फॉर्मेट (2 पंक्तियाँ)</button></div>
+      </div>
+      <div class="field" style="margin-bottom:10px;"><label>1. भरी हुई Excel / CSV फाइल चुनें:</label><input type="file" id="excelImportFile" accept=".xlsx,.xls,.csv" /></div>
+      <div class="field" style="margin-bottom:12px;"><label style="display:inline-flex; align-items:center; gap:6px; cursor:pointer; color:#0f172a;"><input type="checkbox" id="excelMultiOpAdd" checked style="width:auto;" /> यदि Excel में LGD Code / Gram Panchayat हो और उस पंचायत में पहले से दूसरा केंद्र भरा हो, तो नई अतिरिक्त रो जोड़ दें</label></div>
+      <div id="excelImportResult" class="ok-box"></div>
+      <div class="btn-group" style="justify-content:flex-end; margin-top:10px;"><button class="btn-outline" onclick="closeModal('excelImportModal')">बंद करें</button><button class="btn-teal" onclick="processExcelImport()">🚀 Excel डेटा इम्पोर्ट करें</button></div>
+    </div>
+  </div>
+
+  <!-- Dropdown & Sewa Setu Master List Manager Modal -->
+  <div class="modal-backdrop no-print" id="listManagerModal">
+    <div class="modal">
+      <div class="modal-header"><h2>📋 ड्रॉपडाउन लिस्ट मैनेजर (Excel Import / Add / Rename / Delete)</h2><button class="close-btn" onclick="closeModal('listManagerModal')">✖ बंद करें</button></div>
+      <div class="tab-bar">
+        <button class="tab-btn active" id="tab_sewaSetuId" onclick="switchManagerTab('sewaSetuId')">Sewa Setu ID (ऑटो-फिल मास्टर)</button>
+        <button class="tab-btn" id="tab_operator" onclick="switchManagerTab('operator')">संचालक का नाम</button>
+        <button class="tab-btn" id="tab_cscId" onclick="switchManagerTab('cscId')">CSC ID</button>
+        <button class="tab-btn" id="tab_mobile" onclick="switchManagerTab('mobile')">Mobile No.</button>
+        <button class="tab-btn" id="tab_location" onclick="switchManagerTab('location')">Kendra Location</button>
+      </div>
+      <div class="sub-box" style="background:#f0fdf4; border-color:#86efac;">
+        <h4>📊 Excel से ड्रॉपडाउन लिस्ट इम्पोर्ट / एक्सपोर्ट करें</h4>
+        <div class="btn-group" style="margin-bottom:6px;"><input type="file" id="mgrExcelFile" accept=".xlsx,.xls,.csv" style="flex:1; background:#fff; padding:5px; border:1px solid #cbd5e1; border-radius:6px;" /><button class="btn-teal" onclick="importManagerExcel()">📥 Excel Import करें</button><button class="btn-success" onclick="exportSewaSetuMasterExcel()">📤 Excel निकालें</button></div>
+        <label style="display:inline-flex; align-items:center; gap:5px; font-size:12px; cursor:pointer; color:#0f172a;"><input type="checkbox" id="mgrSkipExistingSewaSetu" checked /> पहले से मौजूद Sewa Setu ID का डेटा न बदलें (Duplicate Skip करें)</label>
+        <div id="mgrExcelResult" class="ok-box"></div>
+      </div>
+      <div class="sub-box" id="sewaSetuMasterBox">
+        <h4 id="smBoxTitle">➕ नया Sewa Setu ID व संचालक विवरण जोड़ें</h4>
+        <div class="filters" style="grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));">
+          <div class="field"><label>SEWA SETU ID *</label><input type="text" id="sm_sewaSetuId" class="upper-input" oninput="forceUpperCase(this)" placeholder="जैसे: SS1024" /></div>
+          <div class="field"><label>SANCHALAK NAME</label><input type="text" id="sm_operator" class="upper-input" oninput="forceUpperCase(this)" placeholder="संचालक का पूरा नाम" /></div>
+          <div class="field"><label>CSC ID</label><input type="text" id="sm_cscId" class="upper-input" oninput="forceUpperCase(this)" placeholder="CSC ID" /></div>
+          <div class="field"><label>MOBILE NUMBER</label><input type="text" id="sm_mobile" class="upper-input" maxlength="10" oninput="forceUpperCase(this)" placeholder="10 अंक" /></div>
+          <div class="field"><label>EMAIL ID</label><input type="email" id="sm_email" class="lower-input" oninput="this.value=this.value.toLowerCase()" placeholder="example@gmail.com" /></div>
+          <div class="field"><label>KENDRA LOCATION</label><input type="text" id="sm_location" class="upper-input" oninput="forceUpperCase(this)" placeholder="केंद्र का पता" /></div>
+          <div class="field"><label>LAT</label><input type="text" id="sm_lat" class="upper-input" inputmode="decimal" oninput="forceUpperCase(this)" placeholder="22.012345" /></div>
+          <div class="field"><label>LONG</label><input type="text" id="sm_long" class="upper-input" inputmode="decimal" oninput="forceUpperCase(this)" placeholder="81.234567" /></div>
+        </div>
+        <div class="btn-group" style="margin-top:9px;"><button class="btn-primary" onclick="saveSewaSetuMasterFromManager()">✅ सेव करें</button><button class="btn-outline" onclick="clearSewaSetuMasterForm()">साफ़ करें</button></div>
+      </div>
+      <div class="btn-group" style="margin-bottom:10px;"><input type="text" id="mgrSearch" class="upper-input" placeholder="🔍 लिस्ट में सर्च करें..." style="flex:1; padding:6px 9px; border:1px solid #cbd5e1; border-radius:6px;" oninput="forceUpperCase(this); renderManagerList()" /><input type="text" id="mgrAddInput" class="upper-input" placeholder="नया आइटम लिखें..." style="flex:1; padding:6px 9px; border:1px solid #cbd5e1; border-radius:6px;" oninput="forceUpperCase(this)" /><button class="btn-primary" id="mgrSimpleAddBtn" onclick="addFromManager()">➕ Add</button></div>
+      <div class="snapshot-list" id="mgrListContainer"></div>
+      <div class="btn-group" style="margin-top:12px; justify-content:space-between;"><button class="btn-outline" style="color:#b91c1c; border-color:#fca5a5;" onclick="resetDefaultDropdownList()">↺ डिफ़ॉल्ट लिस्ट वापस लाएं</button><button class="btn-dark" onclick="closeModal('listManagerModal')">बंद करें</button></div>
+    </div>
+  </div>
+
+  <!-- Restore / Merge Backup Modal -->
+  <div class="modal-backdrop no-print" id="restoreModal">
+    <div class="modal">
+      <div class="modal-header"><h2>📥 बैकअप रिस्टोर एवं मर्ज (Restore / Merge)</h2><button class="close-btn" onclick="closeModal('restoreModal')">✖ बंद करें</button></div>
+      <div class="info-banner"><strong>Smart Merge:</strong> आप एक साथ 1 या 2 `.json` बैकअप फाइलें यहाँ जोड़ सकते हैं।</div>
+      <div class="field" style="margin-bottom:12px;"><label>1. बैकअप फाइलें चुनें:</label><input type="file" id="restoreFilesInput" accept=".json" multiple /></div>
+      <div class="field" style="margin-bottom:14px;"><label>2. रिस्टोर का तरीका चुनें:</label><select id="restoreMode"><option value="merge">Smart Merge (डेटा जोड़ें)</option><option value="replace">Full Replace (वर्तमान डेटा बदलें)</option></select></div>
+      <div id="mergeResultBox" class="ok-box"></div>
+      <div class="btn-group" style="justify-content:flex-end; margin-top:10px;"><button class="btn-outline" onclick="closeModal('restoreModal')">बंद करें</button><button class="btn-purple" onclick="processRestoreFiles()">🚀 रिस्टोर / मर्ज लागू करें</button></div>
+    </div>
+  </div>
+
+  <!-- Snapshots Modal -->
+  <div class="modal-backdrop no-print" id="snapshotModal">
+    <div class="modal">
+      <div class="modal-header"><h2>🕒 ऑटो-बैकअप हिस्ट्री (Browser Snapshots)</h2><button class="close-btn" onclick="closeModal('snapshotModal')">✖ बंद करें</button></div>
+      <div class="snapshot-list" id="snapshotList"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+<script>
+const DEFAULT_CLOUD_URL = "";
+const ADMIN_PASSCODE = "758733";
+const TEHSIL_LIST = ["KAWARDHA", "BODLA", "PANDARIYA", "SAHASPUR LOHARA", "PIPARIYA", "RENGAKHAR KALA", "KUNDA", "KUKDUR"];
+
+const BLOCK_GPS_RAW = {
+  Kawardha: "263972,Amalidih|126515,Badradih|126516,Baharmuda|126517,Bamhani|126518,Bandaura|126519,Bano|263988,Bano Da|126520,Barbaspur|126521,Bardi|263984,Barduli|265332,Barpelatola|126522,Baturakhachar|126523,Bhagutola|126524,Bhedli|295692,Bijai|126525,Biptara|126526,Biranpur|126527,Birkona|126528,Birutola|263605,Bitkulikhurd|126529,Bodhaikunda|259858,Chachadi|126530,Chardongari|126532,Chhantajha|126533,Chhirha|263977,Dabrabhath|126534,Dashrangpur|126535,Daunjari|126536,Dehri|126537,Dhamki|126538,Dhanora|126539,Dharampura|126540,Dhaurabandh|126541,Dudhiya|126542,Dullarpura|126543,Gangapur|126544,Gegda|126545,Ghirghosa|126546,Ghothia|126547,Ghughari Kala|126548,Ghughari Khurd|302441,Gopalbhawana|126549,Gudha|263968,Gyanpur|126550,Hirapur|263985,Jamuniya|126552,Jarti|126553,Jewdan Khurd|126554,Jhalmala|126555,Jhirauni|126556,Jinda|126557,Joratal|126558,Kanhabhara|126559,Kesli|126560,Khadoda Khurd|126564,Khairjhiti Kala|126561,Khairwar|126562,Khamhi|126563,Khapri|126565,Koko|126566,Kosmanda|126567,Kothar|126568,Koyalari|126569,Kritbandha|263974,Kuteli|263980,Kutkipara|263975,Laghan|126570,Lakhanpur Kala|263982,Lalpur Kala|126571,Lasatola|126572,Limo|263979,Litipur|263969,Lochan|263888,Madmada|263989,Maharatola|126573,Mainpuri|126574,Majgaon|263971,Makke|126575,Manikchauri|126576,Marka|126577,Marpa|263973,Mathani Kala|126578,Mirmitti|126579,Mohgaon|263970,Nawghata|296197,Nayapara|126580,Newari|126581,Newariguda|126582,Paliguda|126583,Paneka|126584,Patharra|126585,Pendra|126587,Ramhepur Khurd|126588,Raveli|126589,Rengakhar Khurd|126590,Sabnapur|126591,Semo|126592,Singhanpuri|263987,Singhanpuri Ma|126593,Sonbarsa|126594,Sonpuri Guda|126595,Sonpuri Rani|126596,Sukhatal|295693,Surajpura|126597,Tamrua",
+  Bodla: "126417,Aamanara|264108,Achanakpur|264105,Andhrikachhar|302457,Baanki|126418,Badhdho|126419,Baghara|126420,Baghutola|126421,Bahluchunwa|126422,Bahnakhodra|126423,Baiharsari|126424,Baijalpur|126425,Bairakh|126426,Bamhani|126427,Bandha|126428,Barbaspur|295696,Barenda|126429,Barhatti|126430,Batipathara|126431,Bedarchi|264754,Benda|126432,Bhalpahri|126433,Bhareli|126434,Bhelwatola|126435,Bhira|126436,Bhonda|263991,Bhursi Pakri|126438,Boda.-3|126437,Boda 47|126440,Bokkarkhar|126441,Boldakala|126442,Boria|126444,Chandradadar|264128,Chaura Bhoramdev|126445,Chhapri|126443,Chhatta|126446,Chhuhi|126447,Chikhli|126448,Chilphi|126449,Chimra|295698,Chorbhatthi|126450,Daldali|264755,Dariya|126451,Dholbajja|264124,Dhongai Tola|263992,Durjanpur|126452,Gandaikala|126453,Gandaikhurd|264758,Ghanikhunta|126454,Ghongha|126455,Harinchhapra|302461,Jaitpuri|126456,Jamunpani|126457,Jevdankala|126458,Jhalmala|126459,Kabratola|264110,Kamadabri|126460,Kampa|126461,Kantagikala|126463,Kasmarda|126462,Katgo|126464,Khadaudakala|126465,Khadaudakhurd|126466,Khairbanakhurd|126467,Khairbankala|259915,Khamhariya|126469,Khandsara|126470,Khara|265028,Kharhatta|126471,Khariya|126472,Koyelarjhori|126473,Kukrapani|126474,Kusumghata|263993,Labda|126475,Lalpurkala|126476,Larbakki|264122,Lata|126477,Lenjakhar|126478,Loharidih|264120,Lohjhari|126479,Loop|126480,Madmada|126481,Magrwada|264107,Mahali|126482,Mahrajpur|126483,Mandlatola|126484,Manikpur|126485,Mariatola|126486,Miniminyajungle|126487,Minminiamaidan|126488,Mudghusari|295694,Mudghusari M.|264756,Mudwahi|126489,Nawagao|126490,Neurgaonkala|126491,Neurgaonkhurd|264757,Newaspur|126492,Pandariya|126493,Pandhripani|126494,Piperkhuta|126495,Pondi|126496,Prabhatola|126497,Raghupara|126498,Rahegi|126499,Rajadhar|126500,Rajanavagaon|264121,Ramhepur|126501,Regakharkala|126502,Rochan|126503,Rol|126504,Samnapur|126505,Saraipatera|126506,Sarangpurkala|126507,Sarekha|126508,Seonikhurd|264117,Shambhu Pipar|126509,Sheetalpani|264104,Shighari|126510,Silhati|264127,Singhanpuri|264753,Siwani Kala|126512,Taregaonjungle|126511,Taregaon (Maidan)|264125,Taro|126513,Titri|126514,Usarwahi",
+  Pandariya: "126598,Agarpani|126599,Amaldiha|126600,Amaniya|126601,Amarpur|263800,Amlimalgi|126602,Andhiyarkhoh|126603,Antriakhurd|257796,Badana|126604,Badhamuda|126605,Bagharaitola|126606,Bagharra|263966,Bahbaliya|126607,Bhagatpur|263967,Bharewa Puran|295700,Bhatruse|126608,Bhedagarh|126609,Bhelki|126610,Bhrewapara|263796,Bhuwalpur|263961,Binauri|126611,Birhudeeh|263793,Birkona|126612,Bortarakhurd|126613,Buchipara|263962,Charbhatha Khurd|126614,Charkhura Kala|126615,Chatari|263797,Chhitapar Kala|126616,Chindidih|126617,Chirpani|126618,Dabari|126619,Dalamoha|302458,Dalpuruwa|126620,Damapur|126621,Damgarh|126622,Dashrangpur|126623,Devgadhiya|126624,Devsara|126625,Domanpur|263794,Domsara|263801,Dongaria Khurd|126626,Dongariyakala|126627,Dullapur|126628,Gangpur|126629,Ghobghatti|126630,Ghorpendri|126631,Ghuturkundi|263802,Girdharikapa|126632,Hathmundi|126633,Jangalpur|126634,Jhingaradogri|263931,Jhiriya Kala|263958,Jhiriya Khurd|126635,Kadavani|126636,Kamthi|126637,Kanjheta|126638,Kapadah|263798,Karimati|126639,Keshligodhan|263965,Khaira Tulsi|126640,Khairdogari|126641,Khairjhiti|126642,Khairjhiti (Naya)|263963,Khairwar Kala|126643,Khamhariya|126644,Khamhi|126645,Kharhata|126646,Kheltukri|126647,Kisungarh|263795,Kodapuri|126648,Kodvagodan|126649,Kodwakala|126650,Kolegaon|126651,Koylarikala|126652,Koylarikampa|126653,Kui|126654,Kukdur|263930,Kulhidongri|126655,Kumhi|126656,Kunda|126657,Kunvamalagi|126658,Ladangpur|126659,Limhaipur|126660,Lokhan|126661,Mahali|263804,Mahidabra|126662,Mainpura|126663,Majholi|126664,Majholirvan|259911,Makari|126666,Malkchra|126667,Mathpur|126668,Mohgaon|126669,Mohtarakala|126670,Mohtarakhurd|126671,Munmuna|126672,Nanapuri|126673,Naroli|126674,Narsinpur|126675,Navagaon Hatha|126676,Nawurgaon|126677,Neur|126678,Ningapur|126679,Odadabari|126680,Padhi|126681,Padkikala|126682,Palansari|126684,Paraswara|263964,Partappur|126685,Patua|126686,Pawarjali|126687,Pendrikala|263792,Pendri Khurd|126688,Polmi|126689,Pouni|263803,Prankhaira|126690,Pusera|126691,Putputa|126692,Raitapara|126693,Ramtala|126694,Rapa|263799,Rehuta Kala|263960,Rehuta Khurd|126695,Rengabod|126697,Rohra|126698,Ruse|126699,Sagounadih|126700,Saraiset|126701,Sauhamalagi|263791,Sawantpur|126702,Semarkona|126703,Sendurkhar|126704,Senhabhata|126705,Singpur|126706,Sodha|126707,Somanapur P.|126708,Somnapur|126709,Sonpuri|126710,Sukligovind|126711,Surajpurakala|126712,Teliyapani (Laidera)|263790,Udaka|263789,Vicharpur",
+  "S.Lohara": "263813,Achanakpur|263807,Amgaon|126714,Babai|126715,Bachedi|263805,Badauda Khurd|126716,Badodakala|126717,Bagdai|126718,Bami|126719,Bandhatola|126720,Bandhi|126721,Bano|126722,Basinjhori|126723,Beejabairagi|263924,Bhagwata Tola|126724,Bhatkhudera|263923,Bhedra|126725,Bhimbhori|126726,Bidhara|126727,Biranpurkala|265310,Bisatola|126729,Chandaini|126730,Charbhata|126731,Chhotupara|126732,Chirbandha|126733,Daihandih|263921,Dalsatola|126734,Danighatoli|126735,Daniyakhurd|126736,Dariganwa|126737,Dhanora|126738,Dharamgarh|263928,Dhorli|126739,Dogariya|126741,Gaindpur|126742,Gangapur|263927,Gangibahra|126740,G.Khamhariya|126743,Gochhiya|126744,Gorakhpur|263929,Gorakhpur Khurd|126745,Gourjhumar|126746,Gourmati|263815,Hardi|126747,Hathlewa|126748,Jamuniya|126749,Jarhatola|126750,Kalyanpur|126751,Karesara|263922,Kejadah|302460,Khaira|263814,Khairjhiti|126752,Kholva|126753,Kohdia|126754,Koilari|126755,Kosmanda|263926,Kotrabundeli|126756,Kumhar Daniya|126757,Kunwa|126758,Kuruwa|263806,Kutkipara|126759,Lakhatola|126760,Mahratola|263809,Majgaon|126761,Mohgaon|126762,Motimpur|263808,Narodhi|126763,Navagaonkhurd|126764,Navghata|263919,Nawagan|263811,Odiyakala|263810,Patpar|126765,Pawantara|126766,Pelpaar|263812,Rajpur|126767,Rakse|126768,Ramhepur|126769,Ranjeetpur|126770,Ranvirpur|126772,Sari|126773,Semria|126774,Silhati|126776,Singarpur|126775,Singarpur J.|126777,Singhangarh|126778,Singhanpuri Go|126779,Singhanpuri (J)|265032,Singhauri|126780,Sonjhari|126781,Suktara|126782,Surajpura (H)|126783,Surajpura J|263920,Talpur|126784,Tatikasa|126785,Thathapur|302442,Tilaibhat|126786,Udiyakhurd|126787,Vicharpur|126728,Virendranagar"
+};
+const DEFAULT_GPS = [];
+for (const [blk, str] of Object.entries(BLOCK_GPS_RAW)) {
+  str.split("|").forEach((pair, idx) => { const [code, gp] = pair.split(","); DEFAULT_GPS.push([idx + 1, blk, code, gp.toUpperCase()]); });
+}
+
+const SEWASETU_MASTER_PRESET = {};
+const DEFAULT_DROPDOWN_LISTS = { sewaSetuId: [], operator: [], cscId: [], mobile: [], location: [] };
+const LIST_LABELS = { sewaSetuId: "SEWA SETU ID", operator: "SEWA SETU KENDRA SANCHALAK NAME", cscId: "CSC ID", mobile: "MOBILE NO.", location: "KENDRA LOCATION" };
+const ALL_LIST_KEYS = ["sewaSetuId", "operator", "cscId", "mobile", "location"];
+
+const APP_PREFIX = "gp_sewasetu_live_v1";
+const ROLE_CONFIG = {
+  op1: { label: "OPERATOR 1", cls: "role-op1", subtitle: "मोड: Operator 1 — लाइव सिंक + सेवा सेतु ID ऑटो-फिल + एग्रीमेंट PDF" },
+  op2: { label: "OPERATOR 2", cls: "role-op2", subtitle: "मोड: Operator 2 — लाइव सिंक + सेवा सेतु ID ऑटो-फिल + एग्रीमेंट PDF" },
+  admin: { label: "ADMIN (MASTER)", cls: "role-admin", subtitle: "मोड: Admin Master — लाइव सिंक, Excel Import, PDF बंडल व मैनेजर" }
+};
+
+let activeRole = localStorage.getItem(`${APP_PREFIX}_last_role`) || "op1";
+if (activeRole === "admin" && sessionStorage.getItem(`${APP_PREFIX}_admin_unlocked`) !== "1") activeRole = "op1";
+
+let gpsList = loadGpsList(), GP_BY_CODE = {}, entries = {}, dropdownLists = loadDropdownLists(), customSewaSetuMaster = loadCustomSewaSetuMaster(), pdfMetaMap = {}, pendingPdfUploadRowKey = null;
+let currentPage = 1, changeCounter = 0, currentModalRowKey = null, autoSnapTimer = null, cloudPollTimer = null, cloudFlushTimer = null, extraSeq = 1, lastKnownConfigVersion = 0, isSyncing = false;
+let pendingRowQueue = JSON.parse(localStorage.getItem(`${APP_PREFIX}_pending_rows`) || "{}");
+let comboCtx = { field: null, mode: null, rowKey: null, inputEl: null }, managerActiveTab = "sewaSetuId", editingGpOldCode = null;
+
+function populateTehsilSelects() {
+  const tf = document.getElementById("tehsilFilter");
+  if (tf) { const prev = tf.value || "ALL"; tf.innerHTML = `<option value="ALL">सभी तहसील</option>` + TEHSIL_LIST.map(t => `<option value="${t}">${t}</option>`).join(""); tf.value = TEHSIL_LIST.includes(prev) ? prev : "ALL"; }
+  const mt = document.getElementById("m_tehsil");
+  if (mt) mt.innerHTML = `<option value="">-- चुनें --</option>` + TEHSIL_LIST.map(t => `<option value="${t}">${t}</option>`).join("");
+}
+function normalizeTehsil(val) {
+  const v = String(val || "").trim().replace(/\s+/g, " ").toUpperCase();
+  if (!v) return "";
+  if (v === "PANDARIA") return "PANDARIYA";
+  if (v === "RENGAKHARKALA" || v === "RENGAKHAR") return "RENGAKHAR KALA";
+  if (v === "S.LOHARA" || v === "S LOHARA" || v === "S. LOHARA") return "SAHASPUR LOHARA";
+  return v;
+}
+function normalizeMode(val) { const v = String(val || "").trim().toUpperCase(); if (v === "ON" || v === "ONLINE") return "ONLINE"; if (v === "OFF" || v === "OFFLINE") return "OFFLINE"; return v; }
+
+/* Strict DD/MM/YYYY date helpers */
+function normalizeDateStr(val) {
+  if (val === undefined || val === null || val === "") return "";
+  if (typeof val === "number" && val > 20000 && val < 90000) {
+    const d = new Date(Math.round((val - 25569) * 86400 * 1000));
+    if (!isNaN(d.getTime())) {
+      return `${String(d.getUTCDate()).padStart(2, "0")}/${String(d.getUTCMonth() + 1).padStart(2, "0")}/${d.getUTCFullYear()}`;
+    }
+  }
+  const s = String(val).trim();
+  const mIso = s.match(/^(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})$/);
+  if (mIso) return `${mIso[3].padStart(2, "0")}/${mIso[2].padStart(2, "0")}/${mIso[1]}`;
+  const mDmy = s.match(/^(\d{1,2})[\/\-\.](\d{1,2})[\/\-\.](\d{4})$/);
+  if (mDmy) return `${mDmy[1].padStart(2, "0")}/${mDmy[2].padStart(2, "0")}/${mDmy[3]}`;
+  if (/^\d{8}$/.test(s)) return `${s.slice(0, 2)}/${s.slice(2, 4)}/${s.slice(4, 8)}`;
+  return s;
+}
+
+function isValidDdMmYyyy(val) {
+  if (!val) return true;
+  const m = String(val).trim().match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+  if (!m) return false;
+  const d = parseInt(m[1], 10), mo = parseInt(m[2], 10), y = parseInt(m[3], 10);
+  if (mo < 1 || mo > 12 || d < 1 || d > 31 || y < 1900 || y > 2100) return false;
+  const dt = new Date(y, mo - 1, d);
+  return dt.getFullYear() === y && dt.getMonth() === mo - 1 && dt.getDate() === d;
+}
+
+function applyDdMmYyyyMask(el, evt) {
+  const isDel = evt && evt.inputType && evt.inputType.startsWith("delete");
+  const digits = el.value.replace(/[^\d]/g, "").slice(0, 8);
+  let formatted = digits;
+  if (digits.length > 4) formatted = digits.slice(0, 2) + "/" + digits.slice(2, 4) + "/" + digits.slice(4);
+  else if (digits.length > 2) formatted = digits.slice(0, 2) + "/" + digits.slice(2);
+  if (el.value !== formatted && (!isDel || el.value.replace(/[^\d/]/g, "") !== el.value)) {
+    el.value = formatted;
+  }
+  el.classList.toggle("invalid", el.value.trim() !== "" && !isValidDdMmYyyy(el.value));
+}
+
+function handleTableDateInput(rowKey, el, evt) {
+  applyDdMmYyyyMask(el, evt);
+  updateField(rowKey, "sdDepositDate", el.value);
+}
+
+function handleModalDateInput(el, evt) {
+  applyDdMmYyyyMask(el, evt);
+}
+
+function normalizeTimeStr(val) {
+  if (val === undefined || val === null || val === "") return "";
+  if (typeof val === "number" && val >= 0 && val < 1) { const totalMins = Math.round(val * 24 * 60); return `${String(Math.floor(totalMins / 60) % 24).padStart(2, "0")}:${String(totalMins % 60).padStart(2, "0")}`; }
+  const s = String(val).trim().toUpperCase(), m24 = s.match(/^(\d{1,2}):(\d{2})(?::\d{2})?$/);
+  if (m24) return `${m24[1].padStart(2, "0")}:${m24[2]}`;
+  const m12 = s.match(/^(\d{1,2}):(\d{2})(?::\d{2})?\s*(AM|PM)$/);
+  if (m12) { let h = parseInt(m12[1], 10); if (m12[3] === "PM" && h < 12) h += 12; if (m12[3] === "AM" && h === 12) h = 0; return `${String(h).padStart(2, "0")}:${m12[2]}`; }
+  return s;
+}
+
+/* ---------------- IndexedDB for Agreement PDFs ---------------- */
+const PDF_DB_NAME = "gp_sewasetu_agreement_pdfs_db", PDF_STORE = "agreements";
+function openPdfDB() {
+  return new Promise((resolve, reject) => {
+    if (!window.indexedDB) { reject(new Error("IndexedDB समर्थित नहीं है।")); return; }
+    const req = indexedDB.open(PDF_DB_NAME, 1);
+    req.onupgradeneeded = (e) => { const db = e.target.result; if (!db.objectStoreNames.contains(PDF_STORE)) db.createObjectStore(PDF_STORE, { keyPath: "rowKey" }); };
+    req.onsuccess = () => resolve(req.result); req.onerror = () => reject(req.error || new Error("IndexedDB त्रुटि"));
+  });
+}
+async function savePdfToDB(rowKey, file) {
+  const db = await openPdfDB();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(PDF_STORE, "readwrite"), rec = { rowKey, fileName: file.name, fileSize: file.size, uploadedAt: new Date().toISOString(), blob: file };
+    tx.objectStore(PDF_STORE).put(rec);
+    tx.oncomplete = () => resolve({ fileName: rec.fileName, fileSize: rec.fileSize, uploadedAt: rec.uploadedAt }); tx.onerror = () => reject(tx.error);
+  });
+}
+async function getPdfFromDB(rowKey) {
+  const db = await openPdfDB();
+  return new Promise((resolve, reject) => { const req = db.transaction(PDF_STORE, "readonly").objectStore(PDF_STORE).get(rowKey); req.onsuccess = () => resolve(req.result || null); req.onerror = () => reject(req.error); });
+}
+async function deletePdfFromDB(rowKey) {
+  const db = await openPdfDB();
+  return new Promise((resolve, reject) => { const tx = db.transaction(PDF_STORE, "readwrite"); tx.objectStore(PDF_STORE).delete(rowKey); tx.oncomplete = () => resolve(); tx.onerror = () => reject(tx.error); });
+}
+async function loadAllPdfMetaFromDB() {
+  try {
+    const db = await openPdfDB();
+    return await new Promise((resolve, reject) => {
+      const req = db.transaction(PDF_STORE, "readonly").objectStore(PDF_STORE).getAll();
+      req.onsuccess = () => { const map = {}; for (const item of (req.result || [])) map[item.rowKey] = { fileName: item.fileName || "Agreement.pdf", fileSize: item.fileSize || 0, uploadedAt: item.uploadedAt || "" }; resolve(map); };
+      req.onerror = () => reject(req.error);
+    });
+  } catch (e) { return {}; }
+}
+function triggerPdfUpload(rowKey) { pendingPdfUploadRowKey = rowKey; const inp = document.getElementById("sharedPdfUploadInput"); inp.value = ""; inp.click(); }
+async function handleSharedPdfSelected(inputEl) {
+  const file = inputEl.files && inputEl.files[0], rowKey = pendingPdfUploadRowKey; pendingPdfUploadRowKey = null;
+  if (!file || !rowKey) return;
+  if (file.type !== "application/pdf" && !file.name.toLowerCase().endsWith(".pdf")) { alert("कृपया केवल PDF (.pdf) फाइल ही अपलोड करें!"); return; }
+  try {
+    const meta = await savePdfToDB(rowKey, file); pdfMetaMap[rowKey] = meta;
+    if (!entries[rowKey]) entries[rowKey] = isExtraKey(rowKey) ? { _isExtra: true, gpCode: getGpCodeFromRowKey(rowKey), createdAt: Date.now() } : {};
+    entries[rowKey].agreementPdfName = meta.fileName;
+    if (!entries[rowKey].agreementStatus) entries[rowKey].agreementStatus = "YES";
+    if (entries[rowKey]._justAdded) delete entries[rowKey]._justAdded;
+    const dispName = (document.getElementById("operatorDisplayName").value.trim() || ROLE_CONFIG[activeRole].label).toUpperCase();
+    entries[rowKey].modifiedBy = activeRole; entries[rowKey].modifiedByName = dispName; entries[rowKey].modifiedAt = new Date().toISOString();
+    persistData(); queueRowPush(rowKey, false); updateRowInputsFromState(rowKey); updateStats();
+    if (currentModalRowKey === rowKey && document.getElementById("formModal").classList.contains("open")) { document.getElementById("m_agreementStatus").value = entries[rowKey].agreementStatus || ""; renderModalPdfBox(rowKey); }
+    showToast(`एग्रीमेंट PDF अपलोड हो गया (${meta.fileName})`);
+  } catch (err) { alert("PDF सेव करने में त्रुटि: " + err.message); }
+}
+function sanitizeFilePart(str, fallback = "") { return String(str || "").trim().replace(/[\\/:*?"<>|]+/g, "_").replace(/\s+/g, "_") || fallback; }
+function buildOperatorPdfFileName(rowKey) {
+  const gpCode = getGpCodeFromRowKey(rowKey), gpRow = GP_BY_CODE[gpCode] || [0, "BLOCK", gpCode, "GP"], rec = entries[rowKey] || {};
+  return `${sanitizeFilePart(rec.operator, "OPERATOR")}_${sanitizeFilePart(gpRow[3], gpCode)}_${sanitizeFilePart(rec.sewaSetuId || rec.cscId || gpCode, gpCode)}_Agreement.pdf`;
+}
+async function viewOperatorPdf(rowKey) {
+  try { const rec = await getPdfFromDB(rowKey); if (!rec || !rec.blob) { alert("इस ब्राउज़र में इस ऑपरेटर का PDF नहीं मिला।"); return; } const url = URL.createObjectURL(rec.blob); window.open(url, "_blank"); setTimeout(() => URL.revokeObjectURL(url), 60000); }
+  catch (err) { alert("PDF खोलने में त्रुटि: " + err.message); }
+}
+async function downloadOperatorPdf(rowKey) {
+  try { const rec = await getPdfFromDB(rowKey); if (!rec || !rec.blob) { alert("इस ब्राउज़र में इस ऑपरेटर का PDF नहीं मिला।"); return; } const url = URL.createObjectURL(rec.blob), a = document.createElement("a"); a.href = url; a.download = buildOperatorPdfFileName(rowKey); a.click(); setTimeout(() => URL.revokeObjectURL(url), 10000); showToast(`PDF डाउनलोड: ${a.download}`); }
+  catch (err) { alert("PDF डाउनलोड त्रुटि: " + err.message); }
+}
+async function removeOperatorPdf(rowKey) {
+  if (!confirm("क्या आप वाकई इस ऑपरेटर का अपलोड किया हुआ एग्रीमेंट PDF हटाना चाहते हैं?")) return;
+  try {
+    await deletePdfFromDB(rowKey); delete pdfMetaMap[rowKey];
+    if (entries[rowKey]) { delete entries[rowKey].agreementPdfName; if (!isExtraKey(rowKey) && !isRowFilled(entries[rowKey], rowKey)) { delete entries[rowKey]; queueRowPush(rowKey, true); } else queueRowPush(rowKey, false); persistData(); }
+    updateRowVisual(rowKey); updateStats();
+    if (currentModalRowKey === rowKey && document.getElementById("formModal").classList.contains("open")) renderModalPdfBox(rowKey);
+    showToast("एग्रीमेंट PDF हटा दिया गया");
+  } catch (err) { alert("PDF हटाने में त्रुटि: " + err.message); }
+}
+async function bulkDownloadOperatorPdfs() {
+  const scope = document.getElementById("exportScope").value, sourceRows = scope === "FILTERED" ? getFilteredRows() : getAllDisplayRows(), rowsWithPdf = sourceRows.filter(r => !!pdfMetaMap[r.rowKey]);
+  if (rowsWithPdf.length === 0) { alert("चुने गए स्कोप में अभी किसी भी ऑपरेटर का एग्रीमेंट PDF अपलोड नहीं है।"); return; }
+  if (typeof JSZip !== "undefined") {
+    try {
+      showToast(`⏳ ${rowsWithPdf.length} ऑपरेटर PDFs की ZIP फाइल तैयार हो रही है...`);
+      const zip = new JSZip(), usedNames = new Set(); let added = 0;
+      for (const row of rowsWithPdf) {
+        const dbRec = await getPdfFromDB(row.rowKey); if (!dbRec || !dbRec.blob) continue;
+        const blockFolder = sanitizeFilePart(row.block, "BLOCK"), baseName = buildOperatorPdfFileName(row.rowKey);
+        let fullPath = `${blockFolder}/${baseName}`, counter = 2;
+        while (usedNames.has(fullPath)) fullPath = `${blockFolder}/${baseName.replace(/\.pdf$/i, "")}_${counter++}.pdf`;
+        usedNames.add(fullPath); zip.file(fullPath, dbRec.blob); added++;
+      }
+      if (added === 0) { alert("IndexedDB में PDF फाइलें नहीं मिलीं।"); return; }
+      const content = await zip.generateAsync({ type: "blob" }), url = URL.createObjectURL(content), a = document.createElement("a");
+      a.href = url; a.download = `Operator_Wise_Agreement_PDFs_${new Date().toISOString().slice(0, 10)}.zip`; a.click(); setTimeout(() => URL.revokeObjectURL(url), 15000);
+      showToast(`✅ ${added} ऑपरेटरों के एग्रीमेंट PDF (.zip) डाउनलोड हो गए!`);
+    } catch (err) { alert("ZIP बनाने में त्रुटि: " + err.message); }
+  } else {
+    if (!confirm(`ऑफलाइन मोड में ${rowsWithPdf.length} ऑपरेटर PDFs एक-एक करके डाउनलोड होंगे। क्या जारी रखें?`)) return;
+    for (let i = 0; i < rowsWithPdf.length; i++) { await downloadOperatorPdf(rowsWithPdf[i].rowKey); await new Promise(res => setTimeout(res, 350)); }
+  }
+}
+function formatBytes(bytes) { if (!bytes) return ""; if (bytes < 1024) return bytes + " B"; if (bytes < 1048576) return Math.round(bytes / 1024) + " KB"; return (bytes / 1048576).toFixed(1) + " MB"; }
+function renderPdfCellHtml(rowKey) {
+  const meta = pdfMetaMap[rowKey];
+  if (!meta) return `<div class="pdf-cell"><button type="button" class="btn-pdf-up" onclick="triggerPdfUpload('${rowKey}')">📎 PDF अपलोड</button></div>`;
+  const sizeStr = meta.fileSize ? ` (${formatBytes(meta.fileSize)})` : "";
+  return `<div class="pdf-cell"><span class="pdf-pill" title="${esc(meta.fileName + sizeStr)}">✅ ${esc(meta.fileName)}</span><div class="pdf-btns"><button type="button" class="btn-mini" title="देखें" onclick="viewOperatorPdf('${rowKey}')">👁️</button><button type="button" class="btn-mini" title="डाउनलोड" onclick="downloadOperatorPdf('${rowKey}')">⬇️</button><button type="button" class="btn-mini" title="बदलें" onclick="triggerPdfUpload('${rowKey}')">🔄</button><button type="button" class="btn-mini del" title="हटाएं" onclick="removeOperatorPdf('${rowKey}')">✖</button></div></div>`;
+}
+function renderModalPdfBox(rowKey) {
+  const box = document.getElementById("m_pdfBox"); if (!box) return;
+  const meta = pdfMetaMap[rowKey];
+  if (!meta) { box.innerHTML = `<div style="display:flex; align-items:center; justify-content:space-between; gap:8px;"><span style="font-size:12px; color:#b91c1c; font-weight:600;">कोई PDF अपलोड नहीं है</span><button type="button" class="btn-primary" style="padding:5px 10px; font-size:11.5px;" onclick="triggerPdfUpload('${rowKey}')">📎 PDF अपलोड करें</button></div>`; return; }
+  box.innerHTML = `<div style="display:flex; flex-direction:column; gap:6px;"><div style="font-size:12px; color:#166534; font-weight:700; word-break:break-all;">✅ ${esc(meta.fileName)} (${formatBytes(meta.fileSize)})</div><div class="btn-group"><button type="button" class="btn-mini" onclick="viewOperatorPdf('${rowKey}')">👁️ देखें</button><button type="button" class="btn-mini" onclick="downloadOperatorPdf('${rowKey}')">⬇️ डाउनलोड</button><button type="button" class="btn-mini" onclick="triggerPdfUpload('${rowKey}')">🔄 बदलें</button><button type="button" class="btn-mini del" onclick="removeOperatorPdf('${rowKey}')">🗑️ हटाएं</button></div></div>`;
+}
+
+/* ---------------- Cloud Sync Engine ---------------- */
+function getCloudUrl() { return ((localStorage.getItem(`${APP_PREFIX}_cloud_url`) || "") || DEFAULT_CLOUD_URL || "").trim(); }
+function setCloudPill(state, text) {
+  const pill = document.getElementById("cloudPill"), dot = document.getElementById("cloudDot"), lbl = document.getElementById("cloudStatus");
+  pill.className = "status-pill" + (state === "warn" ? " warn" : state === "err" ? " err" : "");
+  dot.className = "dot" + (state === "warn" ? " warn" : state === "err" ? " err" : "");
+  lbl.textContent = text;
+}
+async function cloudGet(action = "pull") {
+  const url = getCloudUrl(); if (!url) return null;
+  const res = await fetch(`${url}${url.includes("?") ? "&" : "?"}action=${encodeURIComponent(action)}&_t=${Date.now()}`);
+  if (!res.ok) throw new Error(`HTTP ${res.status}`); return await res.json();
+}
+async function cloudPost(payload) {
+  const url = getCloudUrl(); if (!url) return null;
+  const res = await fetch(url, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(payload) });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`); return await res.json();
+}
+function queueRowPush(rowKey, isDelete = false) {
+  pendingRowQueue[rowKey] = isDelete ? { delete: true } : true;
+  localStorage.setItem(`${APP_PREFIX}_pending_rows`, JSON.stringify(pendingRowQueue));
+  if (!getCloudUrl()) return;
+  clearTimeout(cloudFlushTimer); cloudFlushTimer = setTimeout(() => flushPendingRows(), 850);
+}
+function buildRowPayloadItem(rowKey, isDelete = false) {
+  if (isDelete) return { rowKey, delete: true };
+  const gpCode = getGpCodeFromRowKey(rowKey), gpRow = GP_BY_CODE[gpCode] || [0, "", gpCode, ""], rec = entries[rowKey] || {};
+  return {
+    rowKey, sno: gpRow[0], block: gpRow[1], code: gpRow[2], gp: gpRow[3], tehsil: rec.tehsil || "",
+    pvtg: rec.pvtg || "", agreementStatus: rec.agreementStatus || "", agreementPdfName: rec.agreementPdfName || (pdfMetaMap[rowKey] ? pdfMetaMap[rowKey].fileName : ""),
+    atalPanchayat: rec.atalPanchayat || "", operator: rec.operator || "", sewaSetuId: rec.sewaSetuId || "", cscId: rec.cscId || "",
+    mobile: rec.mobile || "", email: rec.email || "", securityDeposit: rec.securityDeposit || "", bankUtrNo: rec.bankUtrNo || "",
+    sdDepositDate: rec.sdDepositDate || "", sdDepositTime: rec.sdDepositTime || "", depositMode: rec.depositMode || "",
+    location: rec.location || "", lat: rec.lat || "", long: rec.long || "",
+    modifiedBy: rec.modifiedBy || activeRole, modifiedByName: rec.modifiedByName || ROLE_CONFIG[activeRole].label,
+    modifiedAt: rec.modifiedAt || new Date().toISOString(), isExtra: isExtraKey(rowKey), gpCode, createdAt: rec.createdAt || ""
+  };
+}
+async function flushPendingRows() {
+  const url = getCloudUrl(); if (!url) { setCloudPill("warn", "Local Mode (Auto-Save चालू)"); return; }
+  const keys = Object.keys(pendingRowQueue); if (keys.length === 0) return;
+  const batchKeys = keys.slice(0, 100), rows = batchKeys.map(rk => buildRowPayloadItem(rk, pendingRowQueue[rk] && pendingRowQueue[rk].delete));
+  try {
+    setCloudPill("warn", "🔄 Google Sheet में सेव हो रहा है...");
+    const resp = await cloudPost({ action: "upsertRows", rows });
+    if (resp && resp.ok) { batchKeys.forEach(k => delete pendingRowQueue[k]); localStorage.setItem(`${APP_PREFIX}_pending_rows`, JSON.stringify(pendingRowQueue)); setCloudPill("ok", `🟢 Live Sync (${new Date().toLocaleTimeString("hi-IN")})`); if (Object.keys(pendingRowQueue).length > 0) flushPendingRows(); }
+    else throw new Error((resp && resp.error) || "Sync failed");
+  } catch (err) { setCloudPill("err", "⚠️ नेटवर्क रुका — ऑफलाइन सेव सुरक्षित"); }
+}
+async function pushConfigToCloud() {
+  if (!getCloudUrl()) return;
+  try { setCloudPill("warn", "🔄 मास्टर लिस्ट भेज रहे हैं..."); const resp = await cloudPost({ action: "saveConfig", gpsList, dropdownLists, customSewaSetuMaster }); if (resp && resp.ok) { lastKnownConfigVersion = resp.configVersion || Date.now(); setCloudPill("ok", `🟢 Live Sync (${new Date().toLocaleTimeString("hi-IN")})`); } }
+  catch (err) { setCloudPill("err", "⚠️ मास्टर लिस्ट सिंक त्रुटि"); }
+}
+async function pushAllToCloudNow() {
+  const url = getCloudUrl(); if (!url) { alert("कृपया पहले Google Apps Script Web App URL दर्ज करें।"); return; }
+  try {
+    setCloudPill("warn", "🔄 पूरा डेटा अपलोड हो रहा है...");
+    const rows = []; for (const [rk, rec] of Object.entries(entries)) if (isExtraKey(rk) || isRowFilled(rec, rk)) rows.push(buildRowPayloadItem(rk, false));
+    const resp = await cloudPost({ action: "fullPush", rows, gpsList, dropdownLists, customSewaSetuMaster });
+    if (resp && resp.ok) { pendingRowQueue = {}; localStorage.setItem(`${APP_PREFIX}_pending_rows`, "{}"); lastKnownConfigVersion = resp.configVersion || Date.now(); setCloudPill("ok", `🟢 Live Sync (${new Date().toLocaleTimeString("hi-IN")})`); showToast(`पूरा डेटा (${rows.length} पंक्तियाँ) सिंक हो गया!`); const resEl = document.getElementById("cloudTestResult"); if (resEl) resEl.innerHTML = `✅ सफलतापूर्वक ${rows.length} पंक्तियाँ Google Sheet पर भेजी गईं।`; }
+    else throw new Error((resp && resp.error) || "Failed");
+  } catch (err) { setCloudPill("err", "⚠️ Cloud Push त्रुटि"); alert("त्रुटि: " + err.message); }
+}
+async function pullFromCloud(manual = false) {
+  const url = getCloudUrl(); if (!url) { setCloudPill("warn", "Local Mode (Auto-Save चालू)"); return; }
+  if (isSyncing) return; isSyncing = true;
+  try {
+    if (Object.keys(pendingRowQueue).length > 0) await flushPendingRows();
+    if (manual) setCloudPill("warn", "🔄 लाइव डेटा ला रहे हैं...");
+    const data = await cloudGet("pull"); if (!data || !data.ok) throw new Error((data && data.error) || "Invalid response");
+    const activeEl = document.activeElement, isTypingInTable = activeEl && activeEl.closest && activeEl.closest("#tableBody");
+    let configChanged = false;
+    if (Array.isArray(data.gpsList) && data.gpsList.length > 0 && data.configVersion !== lastKnownConfigVersion) { gpsList = data.gpsList.map(([s, b, c, g]) => [Number(s) || 1, String(b || "").trim(), String(c || "").trim().toUpperCase(), String(g || "").trim().toUpperCase()]); saveGpsList(); configChanged = true; }
+    if (data.dropdownLists && data.configVersion !== lastKnownConfigVersion) { ALL_LIST_KEYS.forEach(k => { if (Array.isArray(data.dropdownLists[k])) dropdownLists[k] = sortUniqueUpper(data.dropdownLists[k]); }); saveDropdownLists(); configChanged = true; }
+    if (data.customSewaSetuMaster && data.configVersion !== lastKnownConfigVersion) { customSewaSetuMaster = data.customSewaSetuMaster; saveCustomSewaSetuMaster(); configChanged = true; }
+    if (data.configVersion) lastKnownConfigVersion = data.configVersion;
+
+    const serverEntries = normalizeAllEntriesUpper(data.entries || {}); let dataChanged = false;
+    for (const [rk, srvRec] of Object.entries(serverEntries)) { if (pendingRowQueue[rk]) continue; if (!entries[rk] || JSON.stringify(entries[rk]) !== JSON.stringify(srvRec)) { entries[rk] = srvRec; dataChanged = true; } }
+    for (const rk of Object.keys(entries)) { if (pendingRowQueue[rk]) continue; if (!serverEntries[rk]) { delete entries[rk]; dataChanged = true; } }
+    if (dataChanged || configChanged) {
+      localStorage.setItem(getStorageKey(), JSON.stringify(entries)); updateStats();
+      if (!isTypingInTable || manual) renderTable();
+      else for (const rk of Object.keys(entries)) { const tr = document.getElementById(`row_${rk}`); if (tr && !tr.contains(activeEl)) updateRowInputsFromState(rk); }
+    }
+    setCloudPill("ok", `🟢 Live Sync (${new Date().toLocaleTimeString("hi-IN")})`);
+    if (manual) showToast("Google Sheet से ताज़ा डेटा सिंक हो गया");
+  } catch (err) { setCloudPill("err", "⚠️ Sync कनेक्शन त्रुटि"); if (manual) alert("Sync त्रुटि: " + err.message); }
+  finally { isSyncing = false; }
+}
+
+function updateRowInputsFromState(rowKey) {
+  const tr = document.getElementById(`row_${rowKey}`); if (!tr) return;
+  const rec = entries[rowKey] || {};
+  const setVal = (sel, val) => { const el = tr.querySelector(sel); if (el && el.value !== (val || "")) el.value = val || ""; };
+  setVal(".sel-tehsil", rec.tehsil); setVal(".sel-pvtg", rec.pvtg); setVal(".sel-agreementStatus", rec.agreementStatus); setVal(".sel-atalPanchayat", rec.atalPanchayat);
+  setVal(".inp-operator", rec.operator); setVal(".inp-sewaSetuId", rec.sewaSetuId); setVal(".inp-cscId", rec.cscId); setVal(".inp-mobile", rec.mobile); setVal(".inp-email", rec.email);
+  setVal(".sel-securityDeposit", rec.securityDeposit); setVal(".inp-bankUtrNo", rec.bankUtrNo); setVal(".inp-sdDepositDate", rec.sdDepositDate); setVal(".inp-sdDepositTime", rec.sdDepositTime); setVal(".sel-depositMode", rec.depositMode);
+  setVal(".inp-location", rec.location); setVal(".inp-lat", rec.lat); setVal(".inp-long", rec.long);
+  updateRowVisual(rowKey);
+}
+
+function openCloudSetupModal() { if (activeRole !== "admin") return; document.getElementById("cloudUrlInput").value = getCloudUrl(); document.getElementById("cloudTestResult").innerHTML = ""; document.getElementById("cloudSetupModal").classList.add("open"); }
+async function saveAndTestCloudUrl() {
+  const url = document.getElementById("cloudUrlInput").value.trim();
+  if (!url) { localStorage.removeItem(`${APP_PREFIX}_cloud_url`); setCloudPill("warn", "Local Mode"); document.getElementById("cloudTestResult").innerHTML = "ℹ️ Cloud URL हटा दिया गया।"; return; }
+  localStorage.setItem(`${APP_PREFIX}_cloud_url`, url); const resEl = document.getElementById("cloudTestResult"); resEl.innerHTML = "⏳ टेस्ट हो रहा है...";
+  try { const r = await cloudGet("ping"); if (r && r.ok) { resEl.innerHTML = `✅ <b>कनेक्शन सफल!</b> (${esc(r.time)})`; setCloudPill("ok", "🟢 Live Sync Connected"); pullFromCloud(false); } else throw new Error("Invalid"); }
+  catch (err) { resEl.innerHTML = `❌ विफल: ${esc(err.message)}`; setCloudPill("err", "⚠️ Sync त्रुटि"); }
+}
+
+/* ---------------- Admin Gate & Loaders ---------------- */
+function handleRoleSelectChange(newRole) {
+  if (newRole === "admin") {
+    document.getElementById("adminPassInput").value = ""; document.getElementById("adminPassInput").type = "password"; document.getElementById("adminPassError").style.display = "none";
+    const chk = document.querySelector("#adminPassModal input[type='checkbox']"); if (chk) chk.checked = false;
+    document.getElementById("adminPassModal").classList.add("open"); setTimeout(() => document.getElementById("adminPassInput").focus(), 40); return;
+  }
+  sessionStorage.removeItem(`${APP_PREFIX}_admin_unlocked`); switchRole(newRole);
+}
+function verifyAdminPasscode() {
+  if (document.getElementById("adminPassInput").value.trim() === ADMIN_PASSCODE) { sessionStorage.setItem(`${APP_PREFIX}_admin_unlocked`, "1"); document.getElementById("adminPassModal").classList.remove("open"); switchRole("admin"); showToast("🔓 Admin मोड अनलॉक हो गया"); }
+  else { document.getElementById("adminPassError").style.display = "block"; const inp = document.getElementById("adminPassInput"); inp.focus(); inp.select(); }
+}
+function cancelAdminPasscode() { document.getElementById("adminPassModal").classList.remove("open"); document.getElementById("activeRole").value = activeRole; }
+function updateAdminVisibility(role) { document.querySelectorAll(".admin-only-el").forEach(el => { el.style.display = role === "admin" ? "inline-flex" : "none"; }); }
+
+function loadGpsList() {
+  const saved = JSON.parse(localStorage.getItem(`${APP_PREFIX}_gp_master`) || "null");
+  if (Array.isArray(saved) && saved.length > 0) return saved.map(([sno, block, code, gp]) => [Number(sno) || 1, String(block || "").trim(), String(code || "").trim().toUpperCase(), String(gp || "").trim().toUpperCase()]);
+  const init = DEFAULT_GPS.map(r => [...r]); localStorage.setItem(`${APP_PREFIX}_gp_master`, JSON.stringify(init)); return init;
+}
+function saveGpsList() { localStorage.setItem(`${APP_PREFIX}_gp_master`, JSON.stringify(gpsList)); rebuildGpMeta(); }
+function rebuildGpMeta() {
+  GP_BY_CODE = Object.fromEntries(gpsList.map(r => [r[2], r]));
+  const blockCounts = {}; for (const [, block] of gpsList) blockCounts[block] = (blockCounts[block] || 0) + 1;
+  const blocks = Object.keys(blockCounts);
+  const bf = document.getElementById("blockFilter"); if (bf) { const prev = bf.value || "ALL"; bf.innerHTML = `<option value="ALL">सभी ब्लॉक (${gpsList.length})</option>` + blocks.map(b => `<option value="${esc(b)}">${esc(b)} (${blockCounts[b]})</option>`).join(""); bf.value = blocks.includes(prev) ? prev : "ALL"; }
+  const bdl = document.getElementById("blockDatalist"); if (bdl) bdl.innerHTML = blocks.map(b => `<option value="${esc(b)}"></option>`).join("");
+  const gmf = document.getElementById("gmBlockFilter"); if (gmf) { const prevG = gmf.value || "ALL"; gmf.innerHTML = `<option value="ALL">सभी ब्लॉक (${gpsList.length})</option>` + blocks.map(b => `<option value="${esc(b)}">${esc(b)} (${blockCounts[b]})</option>`).join(""); gmf.value = blocks.includes(prevG) ? prevG : "ALL"; }
+  const gmob = document.getElementById("gm_oldBlock"); if (gmob) gmob.innerHTML = blocks.map(b => `<option value="${esc(b)}">${esc(b)} (${blockCounts[b]})</option>`).join("");
+}
+function loadCustomSewaSetuMaster() { return JSON.parse(localStorage.getItem(`${APP_PREFIX}_sewasetu_master`) || "{}"); }
+function saveCustomSewaSetuMaster() { localStorage.setItem(`${APP_PREFIX}_sewasetu_master`, JSON.stringify(customSewaSetuMaster)); }
+function sortUniqueUpper(arr) { const set = new Set(); for (const item of (arr || [])) { const clean = String(item || "").trim().replace(/\s+/g, " ").toUpperCase(); if (clean) set.add(clean); } return Array.from(set).sort((a, b) => a.localeCompare(b, "en", { numeric: true, sensitivity: "base" })); }
+function loadDropdownLists() {
+  const saved = JSON.parse(localStorage.getItem(`${APP_PREFIX}_dropdown_lists`) || "null");
+  if (!saved) { const init = {}; ALL_LIST_KEYS.forEach(k => { init[k] = sortUniqueUpper(DEFAULT_DROPDOWN_LISTS[k]); }); localStorage.setItem(`${APP_PREFIX}_dropdown_lists`, JSON.stringify(init)); return init; }
+  const out = {}; ALL_LIST_KEYS.forEach(k => { out[k] = sortUniqueUpper(Array.isArray(saved[k]) ? saved[k] : DEFAULT_DROPDOWN_LISTS[k]); }); localStorage.setItem(`${APP_PREFIX}_dropdown_lists`, JSON.stringify(out)); return out;
+}
+function saveDropdownLists() { ALL_LIST_KEYS.forEach(k => { dropdownLists[k] = sortUniqueUpper(dropdownLists[k]); }); localStorage.setItem(`${APP_PREFIX}_dropdown_lists`, JSON.stringify(dropdownLists)); }
+function getGpCodeFromRowKey(rowKey) { return String(rowKey).split("__")[0]; }
+function isExtraKey(rowKey) { return String(rowKey).includes("__"); }
+function forceUpperCase(el) { const s = el.selectionStart, e = el.selectionEnd, u = el.value.toUpperCase(); if (el.value !== u) { el.value = u; if (typeof s === "number" && typeof e === "number") el.setSelectionRange(s, e); } }
+function isValidEmail(val) { return !val || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val.trim()); }
+function normalizeYesNo(val) { const v = String(val || "").trim().toUpperCase(); if (v === "Y" || v === "YES" || v === "हाँ") return "YES"; if (v === "N" || v === "NO" || v === "नहीं") return "NO"; return v; }
+
+function normalizeRecordUpper(rec, rowKey = "") {
+  if (!rec || typeof rec !== "object") return {};
+  const extra = isExtraKey(rowKey) || !!rec._isExtra;
+  return {
+    tehsil: normalizeTehsil(rec.tehsil || ""), pvtg: normalizeYesNo(rec.pvtg || ""),
+    agreementStatus: normalizeYesNo(rec.agreementStatus || ""), agreementPdfName: String(rec.agreementPdfName || "").trim(),
+    atalPanchayat: normalizeYesNo(rec.atalPanchayat || ""), operator: String(rec.operator || "").trim().toUpperCase(),
+    sewaSetuId: String(rec.sewaSetuId || "").trim().toUpperCase(), cscId: String(rec.cscId || "").trim().toUpperCase(),
+    mobile: String(rec.mobile || "").trim().toUpperCase(), email: String(rec.email || "").trim().toLowerCase(),
+    securityDeposit: normalizeYesNo(rec.securityDeposit || ""), bankUtrNo: String(rec.bankUtrNo || "").trim().toUpperCase(),
+    sdDepositDate: normalizeDateStr(rec.sdDepositDate || ""), sdDepositTime: normalizeTimeStr(rec.sdDepositTime || ""),
+    depositMode: normalizeMode(rec.depositMode || ""), location: String(rec.location || "").trim().toUpperCase(),
+    lat: String(rec.lat || "").trim().toUpperCase(), long: String(rec.long || "").trim().toUpperCase(),
+    modifiedBy: rec.modifiedBy || activeRole, modifiedByName: String(rec.modifiedByName || "").trim().toUpperCase(),
+    modifiedAt: rec.modifiedAt || new Date().toISOString(),
+    ...(extra ? { _isExtra: true, gpCode: rec.gpCode || getGpCodeFromRowKey(rowKey), createdAt: rec.createdAt || Date.now() } : {})
+  };
+}
+function normalizeAllEntriesUpper(obj) { const out = {}; for (const [rk, rec] of Object.entries(obj || {})) { const norm = normalizeRecordUpper(rec, rk); if (isExtraKey(rk) || isRowFilled(norm, rk)) out[rk] = norm; } return out; }
+
+window.addEventListener("DOMContentLoaded", async () => {
+  loadSettings(); populateTehsilSelects(); rebuildGpMeta();
+  pdfMetaMap = await loadAllPdfMetaFromDB();
+  switchRole(activeRole, true); startAutoSnapshotTimer();
+  pullFromCloud(false); cloudPollTimer = setInterval(() => pullFromCloud(false), 15000);
+  document.addEventListener("click", (e) => { const pop = document.getElementById("comboPopover"); if (pop.classList.contains("open") && !pop.contains(e.target) && !e.target.closest(".dd-btn")) closeComboPopover(); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeComboPopover(); });
+});
+
+function getStorageKey() { return `${APP_PREFIX}_master_entries`; }
+function getSnapshotKey() { return `${APP_PREFIX}_snaps`; }
+function getMetaKey(role = activeRole) { return `${APP_PREFIX}_meta_${role}`; }
+function loadSettings() { const s = JSON.parse(localStorage.getItem(`${APP_PREFIX}_settings`) || "{}"); document.getElementById("autoSnapToggle").checked = s.autoSnap !== false; document.getElementById("autoDownloadToggle").checked = !!s.autoDownload; }
+function saveSettings() { localStorage.setItem(`${APP_PREFIX}_settings`, JSON.stringify({ autoSnap: document.getElementById("autoSnapToggle").checked, autoDownload: document.getElementById("autoDownloadToggle").checked })); }
+
+function switchRole(role, initial = false) {
+  if (role === "admin" && sessionStorage.getItem(`${APP_PREFIX}_admin_unlocked`) !== "1") role = "op1";
+  activeRole = role; localStorage.setItem(`${APP_PREFIX}_last_role`, role);
+  document.getElementById("activeRole").value = role; updateAdminVisibility(role);
+  document.getElementById("topbar").className = `topbar no-print ${ROLE_CONFIG[role].cls}`;
+  document.getElementById("roleSubtitle").textContent = ROLE_CONFIG[role].subtitle;
+  const meta = JSON.parse(localStorage.getItem(getMetaKey(role)) || "{}");
+  document.getElementById("operatorDisplayName").value = (meta.displayName || ROLE_CONFIG[role].label).toUpperCase();
+  entries = normalizeAllEntriesUpper(JSON.parse(localStorage.getItem(getStorageKey()) || "{}"));
+  localStorage.setItem(getStorageKey(), JSON.stringify(entries));
+  currentPage = 1; changeCounter = 0; updateSnapshotCount(); updateStats(); renderTable();
+  if (!initial) showToast(`${ROLE_CONFIG[role].label} मोड सक्रिय हो गया`);
+}
+function saveProfileMeta() { const el = document.getElementById("operatorDisplayName"); el.value = el.value.trim().toUpperCase(); localStorage.setItem(getMetaKey(), JSON.stringify({ displayName: el.value })); }
+
+function isRowFilled(rec, rowKey = "") {
+  const hasPdf = !!(rowKey && pdfMetaMap[rowKey]);
+  if (!rec) return hasPdf;
+  const sdFields = !!(rec.securityDeposit || rec.bankUtrNo || rec.sdDepositDate || rec.sdDepositTime || rec.depositMode);
+  if (isExtraKey(rowKey) || rec._isExtra) return hasPdf || sdFields || !!(rec.tehsil || rec.agreementStatus || rec.agreementPdfName || rec.atalPanchayat || rec.operator || rec.sewaSetuId || rec.cscId || rec.mobile || rec.email || rec.location || rec.lat || rec.long);
+  return hasPdf || sdFields || !!(rec.tehsil || rec.pvtg || rec.agreementStatus || rec.agreementPdfName || rec.atalPanchayat || rec.operator || rec.sewaSetuId || rec.cscId || rec.mobile || rec.email || rec.location || rec.lat || rec.long);
+}
+
+function getAllDisplayRows() {
+  const extrasByGp = {};
+  for (const [key, rec] of Object.entries(entries)) { if (!isExtraKey(key)) continue; const gpCode = getGpCodeFromRowKey(key); if (!extrasByGp[gpCode]) extrasByGp[gpCode] = []; extrasByGp[gpCode].push({ key, createdAt: rec.createdAt || 0 }); }
+  const rows = [];
+  for (const [sno, block, code, gp] of gpsList) {
+    rows.push({ rowKey: code, gpCode: code, isExtra: false, opNum: 1, totalOpsForGp: 1 + (extrasByGp[code] ? extrasByGp[code].length : 0), sno, block, code, gp });
+    if (extrasByGp[code]) { extrasByGp[code].sort((a, b) => (a.createdAt - b.createdAt) || a.key.localeCompare(b.key)); extrasByGp[code].forEach((ex, idx) => rows.push({ rowKey: ex.key, gpCode: code, isExtra: true, opNum: idx + 2, totalOpsForGp: 1 + extrasByGp[code].length, sno, block, code, gp })); }
+  }
+  return rows;
+}
+
+function addOperatorRowForGp(gpCode, openInModal = false) {
+  const gpRow = GP_BY_CODE[gpCode]; if (!gpRow) return null;
+  const primaryRec = entries[gpCode] || {}, dispName = (document.getElementById("operatorDisplayName").value.trim() || ROLE_CONFIG[activeRole].label).toUpperCase(), newKey = `${gpCode}__${activeRole}_${Date.now()}_${extraSeq++}`;
+  entries[newKey] = { _isExtra: true, _justAdded: true, gpCode, createdAt: Date.now(), tehsil: (primaryRec.tehsil || "").toUpperCase(), pvtg: (primaryRec.pvtg || "").toUpperCase(), agreementStatus: "", agreementPdfName: "", atalPanchayat: "", operator: "", sewaSetuId: "", cscId: "", mobile: "", email: "", securityDeposit: "", bankUtrNo: "", sdDepositDate: "", sdDepositTime: "", depositMode: "", location: "", lat: "", long: "", modifiedBy: activeRole, modifiedByName: dispName, modifiedAt: new Date().toISOString() };
+  persistData(); queueRowPush(newKey, false); updateStats(); renderTable();
+  if (openInModal) openFormModal(newKey);
+  else setTimeout(() => { const tr = document.getElementById(`row_${newKey}`); if (tr) { tr.scrollIntoView({ behavior: "smooth", block: "center" }); const stInp = tr.querySelector(".inp-sewaSetuId"); if (stInp) stInp.focus(); } }, 50);
+  showToast(`${gpRow[3]} में नया सेवा सेतु केंद्र रो जुड़ गया`);
+  return newKey;
+}
+
+async function removeExtraRow(rowKey) {
+  if (!isExtraKey(rowKey)) return;
+  const rec = entries[rowKey], gpCode = getGpCodeFromRowKey(rowKey), gpName = GP_BY_CODE[gpCode] ? GP_BY_CODE[gpCode][3] : gpCode;
+  if (isRowFilled(rec, rowKey) && !confirm(`क्या आप वाकई "${gpName}" की यह अतिरिक्त केंद्र पंक्ति हटाना चाहते हैं?`)) return;
+  delete entries[rowKey];
+  if (pdfMetaMap[rowKey]) { try { await deletePdfFromDB(rowKey); } catch (e) {} delete pdfMetaMap[rowKey]; }
+  persistData(); queueRowPush(rowKey, true); updateStats(); renderTable(); showToast("अतिरिक्त केंद्र पंक्ति हटा दी गई");
+}
+
+function getSewaSetuMasterData(sewaSetuId, excludeRowKey = "") {
+  const st = String(sewaSetuId || "").trim().toUpperCase(); if (!st) return null;
+  const custom = customSewaSetuMaster[st] || null, preset = SEWASETU_MASTER_PRESET[st] || null, matches = [];
+  for (const [k, rec] of Object.entries(entries)) if (k !== excludeRowKey && (rec.sewaSetuId || "").trim().toUpperCase() === st) matches.push(rec);
+  matches.sort((a, b) => new Date(b.modifiedAt || 0).getTime() - new Date(a.modifiedAt || 0).getTime());
+  const combined = { operator: (custom && custom.operator) || (preset && preset.operator) || "", cscId: (custom && custom.cscId) || (preset && preset.cscId) || "", mobile: (custom && custom.mobile) || (preset && preset.mobile) || "", email: (custom && custom.email) || (preset && preset.email) || "", location: (custom && custom.location) || (preset && preset.location) || "", lat: (custom && custom.lat) || (preset && preset.lat) || "", long: (custom && custom.long) || (preset && preset.long) || "" };
+  for (const m of matches) {
+    if (!combined.operator && m.operator) combined.operator = m.operator.trim().toUpperCase();
+    if (!combined.cscId && m.cscId) combined.cscId = m.cscId.trim().toUpperCase();
+    if (!combined.mobile && m.mobile) combined.mobile = m.mobile.trim().toUpperCase();
+    if (!combined.email && m.email) combined.email = m.email.trim().toLowerCase();
+    if (!combined.location && m.location) combined.location = m.location.trim().toUpperCase();
+    if (!combined.lat && m.lat) combined.lat = m.lat.trim().toUpperCase();
+    if (!combined.long && m.long) combined.long = m.long.trim().toUpperCase();
+  }
+  return (!combined.operator && !combined.cscId && !combined.mobile && !combined.email && !combined.location && !combined.lat && !combined.long) ? null : combined;
+}
+
+function learnSewaSetuMasterFromRow(rowKey) {
+  const rec = entries[rowKey]; if (!rec || !rec.sewaSetuId) return;
+  const st = rec.sewaSetuId.trim().toUpperCase(); if (!st || !(rec.operator || rec.cscId || rec.mobile || rec.email || rec.location || rec.lat || rec.long)) return;
+  const prev = customSewaSetuMaster[st] || SEWASETU_MASTER_PRESET[st] || {};
+  const next = { operator: rec.operator || prev.operator || "", cscId: rec.cscId || prev.cscId || "", mobile: rec.mobile || prev.mobile || "", email: rec.email || prev.email || "", location: rec.location || prev.location || "", lat: rec.lat || prev.lat || "", long: rec.long || prev.long || "" };
+  if (JSON.stringify(prev) !== JSON.stringify(next)) { customSewaSetuMaster[st] = next; saveCustomSewaSetuMaster(); }
+  if (!dropdownLists.sewaSetuId.includes(st)) { dropdownLists.sewaSetuId.push(st); saveDropdownLists(); }
+}
+
+/* ---------------- GP / Block Manager ---------------- */
+function openGpManagerModal(preselectCode = null) { if (activeRole !== "admin") return; resetGpManagerForm(); document.getElementById("gmSearch").value = ""; rebuildGpMeta(); renderGpManagerList(); document.getElementById("gpManagerModal").classList.add("open"); if (preselectCode) startEditGp(preselectCode); }
+function editGpFromFormModal() { if (activeRole !== "admin" || !currentModalRowKey) return; const gpCode = getGpCodeFromRowKey(currentModalRowKey); closeModal("formModal"); openGpManagerModal(gpCode); }
+function resetGpManagerForm() { editingGpOldCode = null; document.getElementById("gpFormBoxTitle").textContent = "➕ नई ग्राम पंचायत / नया ब्लॉक जोड़ें"; ["gm_block","gm_code","gm_gp","gm_sno"].forEach(id => document.getElementById(id).value = ""); document.getElementById("gmSaveBtn").textContent = "➕ पंचायत जोड़ें"; document.getElementById("gmCancelEditBtn").style.display = "none"; }
+function startEditGp(code) { const row = GP_BY_CODE[code]; if (!row) return; editingGpOldCode = code; document.getElementById("gpFormBoxTitle").textContent = `✏️ एडिट करें: ${row[3]} (${row[2]})`; document.getElementById("gm_block").value = row[1]; document.getElementById("gm_code").value = row[2]; document.getElementById("gm_gp").value = row[3]; document.getElementById("gm_sno").value = row[0]; document.getElementById("gmSaveBtn").textContent = "✅ बदलाव सेव करें"; document.getElementById("gmCancelEditBtn").style.display = "inline-flex"; document.getElementById("gm_gp").focus(); }
+function saveGpMasterItem() {
+  const block = document.getElementById("gm_block").value.trim(), code = document.getElementById("gm_code").value.trim().toUpperCase(), gp = document.getElementById("gm_gp").value.trim().toUpperCase(), snoInput = parseInt(document.getElementById("gm_sno").value, 10);
+  if (!block || !code || !gp) { alert("कृपया Block, LGD Code और Gram Panchayat Name तीनों भरें।"); return; }
+  if (editingGpOldCode) {
+    if (code !== editingGpOldCode && GP_BY_CODE[code]) { alert(`LGD Code "${code}" पहले से मौजूद है।`); return; }
+    const idx = gpsList.findIndex(r => r[2] === editingGpOldCode); if (idx === -1) return;
+    gpsList[idx] = [(!isNaN(snoInput) && snoInput > 0) ? snoInput : gpsList[idx][0], block, code, gp];
+    if (code !== editingGpOldCode) {
+      if (entries[editingGpOldCode]) { entries[code] = entries[editingGpOldCode]; delete entries[editingGpOldCode]; queueRowPush(editingGpOldCode, true); queueRowPush(code, false); }
+      const prefix = editingGpOldCode + "__";
+      for (const k of Object.keys(entries)) if (k.startsWith(prefix)) { const newKey = code + k.slice(editingGpOldCode.length); entries[newKey] = { ...entries[k], gpCode: code }; delete entries[k]; queueRowPush(k, true); queueRowPush(newKey, false); }
+      persistData();
+    } else if (entries[code]) queueRowPush(code, false);
+    saveGpsList(); pushConfigToCloud(); renderGpManagerList(); updateStats(); renderTable(); showToast(`पंचायत अपडेट हो गई: ${gp}`); resetGpManagerForm();
+  } else {
+    if (GP_BY_CODE[code]) { alert(`LGD Code "${code}" पहले से मौजूद है!`); return; }
+    const sameBlockMax = gpsList.filter(r => r[1].toLowerCase() === block.toLowerCase()).reduce((mx, r) => Math.max(mx, r[0]), 0);
+    gpsList.push([(!isNaN(snoInput) && snoInput > 0) ? snoInput : (sameBlockMax + 1), block, code, gp]);
+    saveGpsList(); pushConfigToCloud(); renderGpManagerList(); updateStats(); renderTable(); showToast(`नई पंचायत जुड़ गई: ${gp}`); resetGpManagerForm();
+  }
+}
+function renameWholeBlock() {
+  const oldB = document.getElementById("gm_oldBlock").value, newB = document.getElementById("gm_newBlock").value.trim(); if (!oldB || !newB || oldB === newB) return;
+  let count = 0; gpsList.forEach(r => { if (r[1] === oldB) { r[1] = newB; count++; } }); document.getElementById("gm_newBlock").value = "";
+  saveGpsList(); pushConfigToCloud(); renderGpManagerList(); updateStats(); renderTable(); showToast(`"${oldB}" की ${count} पंचायतों का Block बदलकर "${newB}" कर दिया गया`);
+}
+function deleteGpItem(code) {
+  const row = GP_BY_CODE[code]; if (!row || !confirm(`क्या आप वाकई "${row[3]}" को Delete करना चाहते हैं?`)) return;
+  createSnapshot(false); gpsList = gpsList.filter(r => r[2] !== code);
+  if (entries[code]) { delete entries[code]; queueRowPush(code, true); }
+  for (const k of Object.keys(entries)) if (k.startsWith(code + "__")) { delete entries[k]; queueRowPush(k, true); }
+  saveGpsList(); persistData(); pushConfigToCloud(); renderGpManagerList(); updateStats(); renderTable(); showToast(`"${row[3]}" हटा दी गई`);
+}
+function renderGpManagerList() {
+  const q = document.getElementById("gmSearch").value.trim().toLowerCase(), blk = document.getElementById("gmBlockFilter").value;
+  const filtered = gpsList.filter(([sno, block, code, gp]) => (blk === "ALL" || block === blk) && (!q || `${sno} ${block} ${code} ${gp}`.toLowerCase().includes(q)));
+  const box = document.getElementById("gpManagerList");
+  if (filtered.length === 0) { box.innerHTML = `<div style="padding:16px; text-align:center; color:#64748b;">कोई पंचायत नहीं मिली।</div>`; return; }
+  box.innerHTML = filtered.slice(0, 300).map(([sno, block, code, gp]) => `<div class="snapshot-item"><span><strong>${sno}.</strong> ${esc(gp)} <span style="color:#475569;">(${esc(block)} | Code: <code>${esc(code)}</code>)</span></span><span class="btn-group"><button class="btn-mini" onclick="startEditGp('${escAttr(code)}')">✏️ Rename</button><button class="btn-mini del" onclick="deleteGpItem('${escAttr(code)}')">🗑️ Delete</button></span></div>`).join("") + (filtered.length > 300 ? `<div style="padding:8px; text-align:center; color:#64748b; font-size:11.5px;">अधिक देखने के लिए सर्च करें (${filtered.length} कुल)</div>` : "");
+}
+function resetDefaultGps() { if (!confirm("क्या आप वाकई सभी 471 डिफ़ॉल्ट पंचायतें वापस लाना चाहते हैं?")) return; gpsList = DEFAULT_GPS.map(r => [...r]); saveGpsList(); pushConfigToCloud(); renderGpManagerList(); updateStats(); renderTable(); showToast("डिफ़ॉल्ट 471 पंचायतें वापस आ गईं"); }
+
+/* ---------------- Excel Helpers, Format Download & Import ---------------- */
+const EXCEL_FULL_HEADERS = [
+  "S.No.", "Block", "Local Body Code", "Gram Panchayat & Equivalent", "TEHSIL",
+  "PVTG GRAM PANCHAYAT YES/NO", "AGREEMENT STATUS", "ATAL PANCHAYAT",
+  "SEWA SETU KENDRA SANCHALAK NAME", "SEWA SETU ID", "CSC ID", "MOBILE NUMBER", "EMAIL ID",
+  "SECURITY DEPOSIT", "BANK UTR NO", "SD DEPOSIT DATE", "SD DEPOSIT TIME", "MODE",
+  "KENDRA LOCATION", "LAT", "LONG"
+];
+
+function downloadSampleExcelTemplate() {
+  const sample = [
+    EXCEL_FULL_HEADERS,
+    [1, "Kawardha", "263972", "AMALIDIH", "KAWARDHA", "NO", "YES", "YES", "RAMESH KUMAR SAHU", "SS1001", "412563890012", "9876543210", "ramesh.sahu@gmail.com", "YES", "UTR98765432101", "27/12/2026", "14:30", "ONLINE", "GRAM PANCHAYAT BHAVAN AMALIDIH", "22.012456", "81.234567"],
+    [1, "Bodla", "126417", "AAMANARA", "BODLA", "YES", "NO", "YES", "SURESH PATEL", "SS1002", "523698741236", "9123456780", "suresh.patel@gmail.com", "NO", "", "", "", "OFFLINE", "GRAM PANCHAYAT BHAVAN AAMANARA", "22.145678", "81.198765"]
+  ];
+  exportAoaAsExcel(sample, "Sample_SewaSetu_Import_Format.xlsx", "SEWA_SETU_IMPORT", [{ wch: 7 }, { wch: 12 }, { wch: 16 }, { wch: 24 }, { wch: 18 }, { wch: 22 }, { wch: 18 }, { wch: 16 }, { wch: 30 }, { wch: 15 }, { wch: 18 }, { wch: 15 }, { wch: 24 }, { wch: 16 }, { wch: 20 }, { wch: 15 }, { wch: 15 }, { wch: 12 }, { wch: 32 }, { wch: 13 }, { wch: 13 }]);
+  showToast("सैंपल Excel Import Format (DD/MM/YYYY) डाउनलोड हो गया");
+}
+
+function downloadImportFormatAllGps() {
+  const rows = getAllDisplayRows(), matrix = [EXCEL_FULL_HEADERS];
+  for (const row of rows) {
+    const rec = entries[row.rowKey] || {};
+    matrix.push([row.sno, row.block, row.code, row.gp, rec.tehsil || "", rec.pvtg || "", rec.agreementStatus || "", rec.atalPanchayat || "", rec.operator || "", rec.sewaSetuId || "", rec.cscId || "", rec.mobile || "", rec.email || "", rec.securityDeposit || "", rec.bankUtrNo || "", rec.sdDepositDate || "", rec.sdDepositTime || "", rec.depositMode || "", rec.location || "", rec.lat || "", rec.long || ""]);
+  }
+  exportAoaAsExcel(matrix, `SewaSetu_Import_Format_All_GP_${new Date().toISOString().slice(0, 10)}.xlsx`, "GP NAME", [{ wch: 7 }, { wch: 12 }, { wch: 16 }, { wch: 24 }, { wch: 18 }, { wch: 22 }, { wch: 18 }, { wch: 16 }, { wch: 30 }, { wch: 15 }, { wch: 18 }, { wch: 15 }, { wch: 24 }, { wch: 16 }, { wch: 20 }, { wch: 15 }, { wch: 15 }, { wch: 12 }, { wch: 32 }, { wch: 13 }, { wch: 13 }]);
+  showToast("इम्पोर्ट करने योग्य पूरा Excel Format (471 पंचायतें) डाउनलोड हो गया");
+}
+
+function exportSewaSetuMasterExcel() {
+  const allIds = sortUniqueUpper([...Object.keys(SEWASETU_MASTER_PRESET), ...Object.keys(customSewaSetuMaster), ...dropdownLists.sewaSetuId]);
+  const matrix = [["Sewa Setu Id", "Sewa Setu Kendra Sanchalak Name", "CSC Id", "Mobile Number", "Email Id", "Kendra Location", "Lat", "Long"]];
+  for (const st of allIds) { const m = getSewaSetuMasterData(st, "") || {}; matrix.push([st, m.operator || "", m.cscId || "", m.mobile || "", m.email || "", m.location || "", m.lat || "", m.long || ""]); }
+  exportAoaAsExcel(matrix, `Dropdown_SewaSetu_Master_${new Date().toISOString().slice(0, 10)}.xlsx`, "SEWA_SETU_MASTER", [{ wch: 16 }, { wch: 30 }, { wch: 18 }, { wch: 16 }, { wch: 24 }, { wch: 36 }, { wch: 13 }, { wch: 13 }]);
+  showToast(`${allIds.length} Sewa Setu ID का Excel निकल गया`);
+}
+
+function exportAoaAsExcel(matrix, filename, sheetName, cols) {
+  if (typeof XLSX !== "undefined") { const wb = XLSX.utils.book_new(), ws = XLSX.utils.aoa_to_sheet(matrix); if (cols) ws["!cols"] = cols; XLSX.utils.book_append_sheet(wb, ws, sheetName); XLSX.writeFile(wb, filename); }
+  else { const csv = matrix.map(r => r.map(v => `"${String(v ?? "").replace(/"/g, '""')}"`).join(",")).join("\n"); const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" }); const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = filename.replace(/\.xlsx$/i, ".csv"); a.click(); }
+}
+
+function parseCsvRowsFallback(text) {
+  return text.replace(/\r\n/g, "\n").replace(/\r/g, "\n").split("\n").filter(l => l.trim() !== "").map(line => {
+    const res = []; let cur = "", inQ = false;
+    for (let i = 0; i < line.length; i++) { const ch = line[i]; if (ch === '"' && line[i + 1] === '"') { cur += '"'; i++; } else if (ch === '"') inQ = !inQ; else if (ch === "," && !inQ) { res.push(cur); cur = ""; } else cur += ch; }
+    res.push(cur); return res;
+  });
+}
+
+function mapImportHeaders(rawHeaders) {
+  const norm = rawHeaders.map(h => String(h || "").trim().toUpperCase().replace(/\s+/g, " "));
+  const findIdx = (patterns) => norm.findIndex(h => patterns.some(p => h === p || h.includes(p)));
+  return {
+    tehsil: findIdx(["TEHSIL", "TAHSIL"]),
+    sewaSetuId: findIdx(["SEWA SETU ID", "SEWA SETU KENDRA ID", "SEWASETU ID", "NEW STATION ID", "STATION ID", "SS ID"]),
+    operator: findIdx(["SEWA SETU KENDRA SANCHALAK NAME", "SANCHALAK NAME", "KENDRA SANCHALAK", "AADHAAR OPERATOR NAME", "OPERATOR NAME"]),
+    cscId: findIdx(["CSC ID", "CSC_ID", "VLE ID", "OPERATOR ID"]),
+    mobile: findIdx(["MOBILE NUMBER", "MOBILE NO.", "MOBILE NO", "SANCHALAK MOBILE", "MOBILE"]),
+    email: findIdx(["EMAIL ID", "E-MAIL ID", "EMAIL", "E-MAIL", "MAIL ID"]),
+    securityDeposit: findIdx(["SECURITY DEPOSIT", "SD STATUS", "SECURITY DEPOSIT YES/NO"]),
+    bankUtrNo: findIdx(["BANK UTR NO", "UTR NO", "BANK UTR", "UTR NUMBER", "UTR"]),
+    sdDepositDate: findIdx(["SD DEPOSIT DATE", "DEPOSIT DATE", "SD DATE"]),
+    sdDepositTime: findIdx(["SD DEPOSIT TIME", "DEPOSIT TIME", "SD TIME"]),
+    depositMode: findIdx(["MODE", "DEPOSIT MODE", "PAYMENT MODE"]),
+    location: findIdx(["KENDRA LOCATION", "SEWA SETU KENDRA LOCATION", "LOCATION", "ADDRESS"]),
+    lat: findIdx(["LAT", "LATITUDE"]), long: findIdx(["LONG", "LNG", "LONGITUDE"]),
+    agreementStatus: findIdx(["AGREEMENT STATUS", "AGREEMENT YES/NO", "AGREEMENT"]),
+    atalPanchayat: findIdx(["ATAL PANCHAYAT", "ATAL PANCHAYAT YES/NO", "ATAL"]),
+    code: findIdx(["LGD CODE", "LOCAL BODY CODE"]), gp: findIdx(["GRAM PANCHAYAT", "GRAM PANCHAYAT & EQUIVALENT", "GP NAME"]),
+    block: findIdx(["BLOCK"]), pvtg: findIdx(["PVTG"])
+  };
+}
+
+async function readExcelFileToAoa(file) {
+  const ext = file.name.split(".").pop().toLowerCase();
+  if (typeof XLSX !== "undefined") { const buf = await file.arrayBuffer(), wb = XLSX.read(buf, { type: "array" }); return XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, defval: "" }); }
+  else if (ext === "csv") return parseCsvRowsFallback(await file.text());
+  throw new Error("ऑफलाइन होने के कारण .xlsx पढ़ने वाली लाइब्रेरी लोड नहीं हुई। कृपया Excel को .csv में Save करके इम्पोर्ट करें।");
+}
+
+function detectHeaderRow(aoa) {
+  let headerIdx = 0, colMap = mapImportHeaders(aoa[0]);
+  for (let i = 0; i < Math.min(6, aoa.length); i++) {
+    const testMap = mapImportHeaders(aoa[i]);
+    if ([testMap.operator, testMap.sewaSetuId, testMap.cscId, testMap.mobile, testMap.email, testMap.bankUtrNo, testMap.location, testMap.code, testMap.tehsil].filter(x => x >= 0).length >= 2) { headerIdx = i; colMap = testMap; break; }
+  }
+  return { headerIdx, colMap };
+}
+
+async function importManagerExcel() {
+  const file = document.getElementById("mgrExcelFile").files[0]; if (!file) { alert("कृपया पहले Excel या .csv फाइल चुनें।"); return; }
+  try {
+    const aoa = await readExcelFileToAoa(file); if (!aoa || aoa.length < 2) { alert("Excel फाइल खाली है।"); return; }
+    const { headerIdx, colMap } = detectHeaderRow(aoa);
+    if (colMap.sewaSetuId < 0 && colMap.operator < 0 && colMap.cscId < 0 && colMap.mobile < 0 && colMap.location < 0) { alert("सही कॉलम हेडर नहीं मिले!"); return; }
+    const skipExisting = document.getElementById("mgrSkipExistingSewaSetu").checked;
+    const getVal = (row, idx) => (idx >= 0 && row[idx] !== undefined && row[idx] !== null) ? String(row[idx]).trim().replace(/\s+/g, " ").toUpperCase() : "";
+    const getEmailVal = (row, idx) => (idx >= 0 && row[idx] !== undefined && row[idx] !== null) ? String(row[idx]).trim().toLowerCase() : "";
+    const seenInFile = new Set(); let totalRows = 0, addedNew = 0, updatedExisting = 0, skippedDuplicates = 0;
+    for (let i = headerIdx + 1; i < aoa.length; i++) {
+      const r = aoa[i]; if (!r || r.every(c => String(c || "").trim() === "")) continue;
+      totalRows++;
+      const st = getVal(r, colMap.sewaSetuId), operator = getVal(r, colMap.operator), cscId = getVal(r, colMap.cscId), mobile = getVal(r, colMap.mobile), email = getEmailVal(r, colMap.email), location = getVal(r, colMap.location), lat = getVal(r, colMap.lat), longVal = getVal(r, colMap.long);
+      if (operator) dropdownLists.operator.push(operator); if (cscId) dropdownLists.cscId.push(cscId); if (mobile) dropdownLists.mobile.push(mobile); if (location) dropdownLists.location.push(location);
+      if (st) {
+        if (seenInFile.has(st)) { skippedDuplicates++; continue; }
+        seenInFile.add(st);
+        const existingMaster = customSewaSetuMaster[st] || SEWASETU_MASTER_PRESET[st] || null;
+        if (existingMaster) {
+          if (skipExisting) skippedDuplicates++;
+          else { customSewaSetuMaster[st] = { operator: operator || existingMaster.operator || "", cscId: cscId || existingMaster.cscId || "", mobile: mobile || existingMaster.mobile || "", email: email || existingMaster.email || "", location: location || existingMaster.location || "", lat: lat || existingMaster.lat || "", long: longVal || existingMaster.long || "" }; updatedExisting++; }
+        } else { dropdownLists.sewaSetuId.push(st); customSewaSetuMaster[st] = { operator, cscId, mobile, email, location, lat, long: longVal }; addedNew++; }
+      }
+    }
+    saveDropdownLists(); saveCustomSewaSetuMaster(); pushConfigToCloud(); renderManagerList();
+    const box = document.getElementById("mgrExcelResult"); box.style.display = "block";
+    box.innerHTML = `<strong>✅ ड्रॉपडाउन Excel Import पूर्ण:</strong> कुल: <b>${totalRows}</b> | नए: <b>${addedNew}</b> | अपडेट: <b>${updatedExisting}</b> | डुप्लिकेट छोड़े गए: <b>${skippedDuplicates}</b>`;
+    showToast(`Import पूर्ण: ${addedNew} नए जुड़े, ${skippedDuplicates} डुप्लिकेट छोड़े गए`);
+  } catch (err) { alert("Excel Import त्रुटि: " + err.message); }
+}
+
+function openExcelImportModal() { document.getElementById("excelImportFile").value = ""; document.getElementById("excelImportResult").style.display = "none"; document.getElementById("excelImportModal").classList.add("open"); }
+
+async function processExcelImport() {
+  const file = document.getElementById("excelImportFile").files[0]; if (!file) { alert("कृपया पहले एक Excel (.xlsx / .xls) या .csv फाइल चुनें।"); return; }
+  try {
+    const aoa = await readExcelFileToAoa(file); if (!aoa || aoa.length < 2) { alert("Excel फाइल खाली है।"); return; }
+    const { headerIdx, colMap } = detectHeaderRow(aoa);
+    if (colMap.operator < 0 && colMap.sewaSetuId < 0 && colMap.cscId < 0 && colMap.mobile < 0 && colMap.email < 0 && colMap.location < 0 && colMap.agreementStatus < 0 && colMap.atalPanchayat < 0 && colMap.tehsil < 0 && colMap.securityDeposit < 0 && colMap.bankUtrNo < 0) {
+      alert("Excel में सही कॉलम हेडर नहीं मिले! कृपया ऊपर दिए बटन से Excel Format डाउनलोड करके उसी फॉर्मेट में डेटा भरें।"); return;
+    }
+    createSnapshot(false);
+    const allowMultiOp = document.getElementById("excelMultiOpAdd").checked, dispName = (document.getElementById("operatorDisplayName").value.trim() || ROLE_CONFIG[activeRole].label).toUpperCase();
+    let rowsRead = 0, idsAdded = 0, duplicatesSkipped = 0, gpRowsUpdated = 0, gpExtraAdded = 0;
+    const changedKeys = [], seenIds = new Set();
+    const getVal = (row, idx) => (idx >= 0 && row[idx] !== undefined && row[idx] !== null) ? String(row[idx]).trim().replace(/\s+/g, " ").toUpperCase() : "";
+    const getRaw = (row, idx) => (idx >= 0 && row[idx] !== undefined && row[idx] !== null) ? row[idx] : "";
+    const getEmailVal = (row, idx) => (idx >= 0 && row[idx] !== undefined && row[idx] !== null) ? String(row[idx]).trim().toLowerCase() : "";
+
+    for (let i = headerIdx + 1; i < aoa.length; i++) {
+      const r = aoa[i]; if (!r || r.every(c => String(c || "").trim() === "")) continue;
+      rowsRead++;
+      const tehsil = normalizeTehsil(getVal(r, colMap.tehsil)), operator = getVal(r, colMap.operator), sewaSetuId = getVal(r, colMap.sewaSetuId), cscId = getVal(r, colMap.cscId), mobile = getVal(r, colMap.mobile), email = getEmailVal(r, colMap.email), securityDeposit = normalizeYesNo(getVal(r, colMap.securityDeposit)), bankUtrNo = getVal(r, colMap.bankUtrNo), sdDepositDate = normalizeDateStr(getRaw(r, colMap.sdDepositDate)), sdDepositTime = normalizeTimeStr(getRaw(r, colMap.sdDepositTime)), depositMode = normalizeMode(getVal(r, colMap.depositMode)), location = getVal(r, colMap.location), lat = getVal(r, colMap.lat), longVal = getVal(r, colMap.long), code = getVal(r, colMap.code), gpName = getVal(r, colMap.gp), blockName = getVal(r, colMap.block), pvtg = normalizeYesNo(getVal(r, colMap.pvtg)), agreementStatus = normalizeYesNo(getVal(r, colMap.agreementStatus)), atalPanchayat = normalizeYesNo(getVal(r, colMap.atalPanchayat));
+
+      if (sewaSetuId) dropdownLists.sewaSetuId.push(sewaSetuId);
+      if (operator) dropdownLists.operator.push(operator);
+      if (cscId) dropdownLists.cscId.push(cscId);
+      if (mobile) dropdownLists.mobile.push(mobile);
+      if (location) dropdownLists.location.push(location);
+
+      if (sewaSetuId && (operator || cscId || mobile || email || location || lat || longVal)) {
+        if (seenIds.has(sewaSetuId)) { if (!code && !gpName) duplicatesSkipped++; }
+        else {
+          seenIds.add(sewaSetuId);
+          const prev = customSewaSetuMaster[sewaSetuId] || SEWASETU_MASTER_PRESET[sewaSetuId];
+          if (prev && (prev.operator || "") === operator && (prev.cscId || "") === cscId && (prev.mobile || "") === mobile && (prev.email || "") === email && (prev.location || "") === location && (prev.lat || "") === lat && (prev.long || "") === longVal) { if (!code && !gpName) duplicatesSkipped++; }
+          else { customSewaSetuMaster[sewaSetuId] = { operator: operator || (prev && prev.operator) || "", cscId: cscId || (prev && prev.cscId) || "", mobile: mobile || (prev && prev.mobile) || "", email: email || (prev && prev.email) || "", location: location || (prev && prev.location) || "", lat: lat || (prev && prev.lat) || "", long: longVal || (prev && prev.long) || "" }; idsAdded++; }
+        }
+      }
+
+      let targetCode = null;
+      if (code && GP_BY_CODE[code]) targetCode = code;
+      else if (gpName) { const found = gpsList.find(g => g[3] === gpName && (!blockName || g[1].toUpperCase() === blockName)); if (found) targetCode = found[2]; }
+
+      const hasCenterData = !!(tehsil || pvtg || agreementStatus || atalPanchayat || operator || sewaSetuId || cscId || mobile || email || securityDeposit || bankUtrNo || sdDepositDate || sdDepositTime || depositMode || location || lat || longVal);
+      if (targetCode && hasCenterData) {
+        const existingPrimary = entries[targetCode];
+        if (!existingPrimary || !isRowFilled(existingPrimary, targetCode)) {
+          entries[targetCode] = { tehsil: tehsil || "", pvtg: pvtg || "", agreementStatus: agreementStatus || "", agreementPdfName: "", atalPanchayat: atalPanchayat || "", operator, sewaSetuId, cscId, mobile, email, securityDeposit, bankUtrNo, sdDepositDate, sdDepositTime, depositMode, location, lat, long: longVal, modifiedBy: activeRole, modifiedByName: dispName, modifiedAt: new Date().toISOString() };
+          gpRowsUpdated++; changedKeys.push(targetCode);
+        } else if (existingPrimary.tehsil === tehsil && existingPrimary.operator === operator && existingPrimary.sewaSetuId === sewaSetuId && existingPrimary.cscId === cscId && existingPrimary.agreementStatus === agreementStatus && existingPrimary.atalPanchayat === atalPanchayat && existingPrimary.email === email && existingPrimary.securityDeposit === securityDeposit && existingPrimary.bankUtrNo === bankUtrNo) {
+          duplicatesSkipped++;
+        } else if (allowMultiOp && ((operator && existingPrimary.operator !== operator) || (cscId && existingPrimary.cscId !== cscId) || (sewaSetuId && existingPrimary.sewaSetuId !== sewaSetuId))) {
+          const dupExtra = Object.entries(entries).some(([k, v]) => k.startsWith(targetCode + "__") && v.operator === operator && v.sewaSetuId === sewaSetuId && v.cscId === cscId);
+          if (dupExtra) duplicatesSkipped++;
+          else {
+            const newKey = `${targetCode}__${activeRole}_${Date.now()}_${extraSeq++}`;
+            entries[newKey] = { _isExtra: true, gpCode: targetCode, createdAt: Date.now(), tehsil: tehsil || existingPrimary.tehsil || "", pvtg: pvtg || existingPrimary.pvtg || "", agreementStatus: agreementStatus || "", agreementPdfName: "", atalPanchayat: atalPanchayat || "", operator, sewaSetuId, cscId, mobile, email, securityDeposit, bankUtrNo, sdDepositDate, sdDepositTime, depositMode, location, lat, long: longVal, modifiedBy: activeRole, modifiedByName: dispName, modifiedAt: new Date().toISOString() };
+            gpExtraAdded++; changedKeys.push(newKey);
+          }
+        } else {
+          const cur = entries[targetCode];
+          if (tehsil && !cur.tehsil) cur.tehsil = tehsil; if (pvtg && !cur.pvtg) cur.pvtg = pvtg; if (agreementStatus && !cur.agreementStatus) cur.agreementStatus = agreementStatus; if (atalPanchayat && !cur.atalPanchayat) cur.atalPanchayat = atalPanchayat;
+          if (operator && !cur.operator) cur.operator = operator; if (sewaSetuId && !cur.sewaSetuId) cur.sewaSetuId = sewaSetuId; if (cscId && !cur.cscId) cur.cscId = cscId; if (mobile && !cur.mobile) cur.mobile = mobile; if (email && !cur.email) cur.email = email;
+          if (securityDeposit && !cur.securityDeposit) cur.securityDeposit = securityDeposit; if (bankUtrNo && !cur.bankUtrNo) cur.bankUtrNo = bankUtrNo; if (sdDepositDate && !cur.sdDepositDate) cur.sdDepositDate = sdDepositDate; if (sdDepositTime && !cur.sdDepositTime) cur.sdDepositTime = sdDepositTime; if (depositMode && !cur.depositMode) cur.depositMode = depositMode;
+          if (location && !cur.location) cur.location = location; if (lat && !cur.lat) cur.lat = lat; if (longVal && !cur.long) cur.long = longVal;
+          cur.modifiedAt = new Date().toISOString(); gpRowsUpdated++; changedKeys.push(targetCode);
+        }
+      }
+    }
+
+    saveDropdownLists(); saveCustomSewaSetuMaster(); persistData();
+    changedKeys.forEach(k => queueRowPush(k, false)); pushConfigToCloud(); updateStats(); renderTable();
+    const box = document.getElementById("excelImportResult"); box.style.display = "block";
+    box.innerHTML = `<strong>✅ Excel Import व Live Sync पूर्ण!</strong><br>• पढ़ी गई पंक्तियाँ: <b>${rowsRead}</b> | नए/अपडेट Sewa Setu ID: <b>${idsAdded}</b> | डुप्लिकेट छोड़े गए: <b>${duplicatesSkipped}</b><br>${(gpRowsUpdated || gpExtraAdded) ? `• मुख्य टेबल अपडेट: <b>${gpRowsUpdated}</b> | नई अतिरिक्त रो: <b>${gpExtraAdded}</b>` : ""}`;
+    showToast(`Excel Import पूर्ण (${gpRowsUpdated + gpExtraAdded} पंक्तियाँ अपडेट)`);
+  } catch (err) { alert("Excel पढ़ने में त्रुटि: " + err.message); }
+}
+
+/* ---------------- Searchable Dropdown Popover & List Manager ---------------- */
+function openComboPopover(btnEl, field, mode, rowKey = null) {
+  const wrap = btnEl.closest(".combo-wrap"), inputEl = wrap ? wrap.querySelector("input") : null; if (!inputEl) return;
+  comboCtx = { field, mode, rowKey, inputEl };
+  const pop = document.getElementById("comboPopover");
+  document.getElementById("comboTitle").textContent = `${LIST_LABELS[field]} (A-Z)`;
+  document.getElementById("comboSearchInput").value = ""; document.getElementById("comboAddInput").value = "";
+  renderComboItems(); pop.classList.add("open");
+  const rect = wrap.getBoundingClientRect(), popW = Math.min(390, window.innerWidth - 16);
+  pop.style.width = popW + "px";
+  let left = rect.left; if (left + popW > window.innerWidth - 8) left = Math.max(8, window.innerWidth - popW - 8);
+  pop.style.left = left + "px";
+  const spaceBelow = window.innerHeight - rect.bottom, popHeight = 365;
+  pop.style.top = (spaceBelow < popHeight && rect.top > popHeight) ? (rect.top - popHeight - 4) + "px" : Math.min(window.innerHeight - 100, rect.bottom + 3) + "px";
+  setTimeout(() => document.getElementById("comboSearchInput").focus(), 20);
+}
+function closeComboPopover() { document.getElementById("comboPopover").classList.remove("open"); }
+function renderComboItems() {
+  const { field } = comboCtx; if (!field) return;
+  const q = document.getElementById("comboSearchInput").value.trim().toUpperCase();
+  let baseList = dropdownLists[field] || [];
+  if (field === "sewaSetuId") baseList = sortUniqueUpper([...baseList, ...Object.keys(customSewaSetuMaster), ...Object.values(entries).map(r => r.sewaSetuId).filter(Boolean)]);
+  else baseList = sortUniqueUpper(baseList);
+  const filtered = q ? baseList.filter(item => item.includes(q) || (field === "sewaSetuId" && (() => { const m = getSewaSetuMasterData(item, ""); return m && `${m.operator} ${m.cscId} ${m.mobile} ${m.email} ${m.location}`.toUpperCase().includes(q); })())) : baseList;
+  const container = document.getElementById("comboItemsList");
+  if (filtered.length === 0) { container.innerHTML = `<div style="padding:12px; text-align:center; color:#64748b; font-size:12px;">कोई आइटम नहीं मिला। नीचे से नया जोड़ें!</div>`; return; }
+  container.innerHTML = filtered.map(item => {
+    const safeJs = escAttr(item); let subHtml = "";
+    if (field === "sewaSetuId") { const m = getSewaSetuMasterData(item, ""); if (m) { const p = [m.operator, m.location].filter(Boolean).join(" • "); if (p) subHtml = `<span class="combo-item-sub">${esc(p)}</span>`; } }
+    return `<div class="combo-item" onclick="selectComboItem('${safeJs}')"><div class="combo-item-text">${esc(item)}${subHtml}</div><span class="combo-item-actions"><button type="button" class="combo-act-btn" onclick="event.stopPropagation(); renameDropdownItem('${field}','${safeJs}')">✏️</button><button type="button" class="combo-act-btn del" onclick="event.stopPropagation(); deleteDropdownItem('${field}','${safeJs}')">🗑️</button></span></div>`;
+  }).join("");
+}
+function selectComboItem(val) {
+  const { field, mode, rowKey, inputEl } = comboCtx; if (!inputEl) return;
+  inputEl.value = val; flashAutofilled(inputEl);
+  if (field === "sewaSetuId") { if (mode === "table" && rowKey) handleTableSewaSetuId(rowKey, inputEl, true, true); else if (mode === "modal") autoFillModalBySewaSetuId(true, true); closeComboPopover(); return; }
+  if (mode === "table" && rowKey) {
+    const tr = document.getElementById(`row_${rowKey}`);
+    if (tr) { if (field === "operator") tr.dataset.opAutofilled = "0"; if (field === "cscId") tr.dataset.cscAutofilled = "0"; if (field === "mobile") { tr.dataset.mobAutofilled = "0"; inputEl.classList.toggle("invalid", val !== "" && !/^\d{10}$/.test(val)); } if (field === "location") tr.dataset.locAutofilled = "0"; }
+    updateField(rowKey, field, val); learnSewaSetuMasterFromRow(rowKey); syncSameSewaSetuEmptyFields(rowKey, field);
+  }
+  closeComboPopover();
+}
+function addItemFromPopover() {
+  const { field } = comboCtx; if (!field) return;
+  const inp = document.getElementById("comboAddInput"), val = inp.value.trim().replace(/\s+/g, " ").toUpperCase(); if (!val) return;
+  if (!dropdownLists[field].includes(val)) { dropdownLists[field].push(val); saveDropdownLists(); pushConfigToCloud(); showToast(`"${val}" लिस्ट में जुड़ गया`); }
+  inp.value = ""; renderComboItems(); selectComboItem(val);
+}
+function renameDropdownItem(field, oldVal) {
+  const newRaw = prompt(`"${oldVal}" का नया नाम लिखें:`, oldVal); if (newRaw === null) return;
+  const newVal = newRaw.trim().replace(/\s+/g, " ").toUpperCase(); if (!newVal || newVal === oldVal) return;
+  const idx = dropdownLists[field].indexOf(oldVal); if (idx !== -1) dropdownLists[field].splice(idx, 1, newVal); else dropdownLists[field].push(newVal);
+  saveDropdownLists();
+  if (field === "sewaSetuId") { if (customSewaSetuMaster[oldVal]) { customSewaSetuMaster[newVal] = customSewaSetuMaster[oldVal]; delete customSewaSetuMaster[oldVal]; saveCustomSewaSetuMaster(); } else if (SEWASETU_MASTER_PRESET[oldVal]) { customSewaSetuMaster[newVal] = SEWASETU_MASTER_PRESET[oldVal]; saveCustomSewaSetuMaster(); } }
+  let usedCount = 0; for (const rec of Object.values(entries)) if ((rec[field] || "") === oldVal) usedCount++;
+  if (usedCount > 0 && confirm(`पहले से भरी ${usedCount} पंक्तियों में भी "${oldVal}" को बदलकर "${newVal}" करें?`)) {
+    for (const [rk, rec] of Object.entries(entries)) if ((rec[field] || "") === oldVal) { rec[field] = newVal; rec.modifiedAt = new Date().toISOString(); queueRowPush(rk, false); }
+    persistData(); renderTable();
+  }
+  pushConfigToCloud();
+  if (comboCtx.inputEl && comboCtx.inputEl.value === oldVal) { comboCtx.inputEl.value = newVal; if (comboCtx.mode === "table" && comboCtx.rowKey) updateField(comboCtx.rowKey, field, newVal); }
+  renderComboItems(); if (document.getElementById("listManagerModal").classList.contains("open")) renderManagerList();
+  showToast(`रीनेम पूर्ण: "${newVal}"`);
+}
+function deleteDropdownItem(field, val) {
+  if (!confirm(`क्या आप वाकई "${val}" को ड्रॉपडाउन लिस्ट से हटाना चाहते हैं?`)) return;
+  dropdownLists[field] = dropdownLists[field].filter(x => x !== val); saveDropdownLists(); pushConfigToCloud(); renderComboItems();
+  if (document.getElementById("listManagerModal").classList.contains("open")) renderManagerList();
+  showToast(`"${val}" लिस्ट से हट गया`);
+}
+function openListManagerModal(tab = "sewaSetuId") {
+  if (activeRole !== "admin") return;
+  managerActiveTab = tab; document.getElementById("mgrSearch").value = ""; document.getElementById("mgrAddInput").value = "";
+  document.getElementById("mgrExcelFile").value = ""; document.getElementById("mgrExcelResult").style.display = "none";
+  clearSewaSetuMasterForm(); switchManagerTab(tab); document.getElementById("listManagerModal").classList.add("open");
+}
+function switchManagerTab(tab) {
+  managerActiveTab = tab; ALL_LIST_KEYS.forEach(t => document.getElementById(`tab_${t}`).classList.toggle("active", t === tab));
+  const isSt = (tab === "sewaSetuId");
+  document.getElementById("sewaSetuMasterBox").style.display = isSt ? "block" : "none";
+  document.getElementById("mgrAddInput").style.display = isSt ? "none" : "inline-block";
+  document.getElementById("mgrSimpleAddBtn").style.display = isSt ? "none" : "inline-flex";
+  renderManagerList();
+}
+function clearSewaSetuMasterForm() { document.getElementById("smBoxTitle").textContent = "➕ नया Sewa Setu ID व संचालक विवरण जोड़ें"; ["sm_sewaSetuId", "sm_operator", "sm_cscId", "sm_mobile", "sm_email", "sm_location", "sm_lat", "sm_long"].forEach(id => { document.getElementById(id).value = ""; }); }
+function editSewaSetuMasterItem(st) {
+  const m = getSewaSetuMasterData(st, "") || {};
+  document.getElementById("smBoxTitle").textContent = `✏️ Sewa Setu ID "${st}" एडिट करें`;
+  document.getElementById("sm_sewaSetuId").value = st; document.getElementById("sm_operator").value = m.operator || ""; document.getElementById("sm_cscId").value = m.cscId || ""; document.getElementById("sm_mobile").value = m.mobile || ""; document.getElementById("sm_email").value = m.email || ""; document.getElementById("sm_location").value = m.location || ""; document.getElementById("sm_lat").value = m.lat || ""; document.getElementById("sm_long").value = m.long || ""; document.getElementById("sm_operator").focus();
+}
+function saveSewaSetuMasterFromManager() {
+  const st = document.getElementById("sm_sewaSetuId").value.trim().toUpperCase(), operator = document.getElementById("sm_operator").value.trim().toUpperCase(), cscId = document.getElementById("sm_cscId").value.trim().toUpperCase(), mobile = document.getElementById("sm_mobile").value.trim().toUpperCase(), email = document.getElementById("sm_email").value.trim().toLowerCase(), location = document.getElementById("sm_location").value.trim().toUpperCase(), lat = document.getElementById("sm_lat").value.trim().toUpperCase(), longVal = document.getElementById("sm_long").value.trim().toUpperCase();
+  if (!st) { alert("कृपया SEWA SETU ID जरूर लिखें।"); return; }
+  customSewaSetuMaster[st] = { operator, cscId, mobile, email, location, lat, long: longVal }; saveCustomSewaSetuMaster();
+  dropdownLists.sewaSetuId.push(st); if (operator) dropdownLists.operator.push(operator); if (cscId) dropdownLists.cscId.push(cscId); if (mobile) dropdownLists.mobile.push(mobile); if (location) dropdownLists.location.push(location);
+  saveDropdownLists(); pushConfigToCloud(); clearSewaSetuMasterForm(); renderManagerList(); showToast(`Sewa Setu ID "${st}" सेव हो गया!`);
+}
+function renderManagerList() {
+  const q = document.getElementById("mgrSearch").value.trim().toUpperCase(), list = sortUniqueUpper(dropdownLists[managerActiveTab] || []);
+  const filtered = q ? list.filter(x => x.includes(q) || (managerActiveTab === "sewaSetuId" && (() => { const m = getSewaSetuMasterData(x, ""); return m && `${m.operator} ${m.cscId} ${m.mobile} ${m.email} ${m.location}`.toUpperCase().includes(q); })())) : list;
+  const box = document.getElementById("mgrListContainer");
+  if (filtered.length === 0) { box.innerHTML = `<div style="padding:16px; text-align:center; color:#64748b;">कोई आइटम नहीं मिला।</div>`; return; }
+  box.innerHTML = filtered.map((item, idx) => {
+    const safeJs = escAttr(item); let sub = "", editBtn = `<button class="btn-mini" onclick="renameDropdownItem('${managerActiveTab}','${safeJs}')">✏️ Rename</button>`;
+    if (managerActiveTab === "sewaSetuId") { const m = getSewaSetuMasterData(item, ""); if (m) sub = `<br><span style="font-size:11px; color:#475569;">${esc([m.operator, m.cscId, m.mobile, m.email, m.location].filter(Boolean).join(" | "))}</span>`; editBtn = `<button class="btn-mini" onclick="editSewaSetuMasterItem('${safeJs}')">✏️ Edit Details</button>` + editBtn; }
+    return `<div class="snapshot-item"><span><strong>${idx + 1}.</strong> ${esc(item)}${sub}</span><span class="btn-group">${editBtn}<button class="btn-mini del" onclick="deleteDropdownItem('${managerActiveTab}','${safeJs}')">🗑️ Delete</button></span></div>`;
+  }).join("");
+}
+function addFromManager() { const inp = document.getElementById("mgrAddInput"), val = inp.value.trim().replace(/\s+/g, " ").toUpperCase(); if (!val) return; if (dropdownLists[managerActiveTab].includes(val)) { showToast("पहले से मौजूद है"); inp.value = ""; return; } dropdownLists[managerActiveTab].push(val); saveDropdownLists(); pushConfigToCloud(); inp.value = ""; renderManagerList(); showToast(`"${val}" लिस्ट में जुड़ गया`); }
+function resetDefaultDropdownList() { if (!confirm("डिफ़ॉल्ट लिस्ट वापस लाएं?")) return; dropdownLists[managerActiveTab] = sortUniqueUpper(DEFAULT_DROPDOWN_LISTS[managerActiveTab]); saveDropdownLists(); pushConfigToCloud(); renderManagerList(); }
+
+/* ---------------- Auto-Fill & Table Logic ---------------- */
+function flashAutofilled(el) { if (!el) return; el.classList.add("autofilled-flash"); setTimeout(() => el.classList.remove("autofilled-flash"), 1400); }
+
+function handleTableSewaSetuId(rowKey, el, isCommit = false, forceOverwrite = false) {
+  forceUpperCase(el);
+  const stVal = el.value.trim().toUpperCase(); updateField(rowKey, "sewaSetuId", stVal);
+  const match = getSewaSetuMasterData(stVal, rowKey); if (!match) return;
+  const tr = document.getElementById(`row_${rowKey}`); if (!tr) return;
+  const cur = entries[rowKey] || {}, opInput = tr.querySelector(".inp-operator"), cscInput = tr.querySelector(".inp-cscId"), mobInput = tr.querySelector(".inp-mobile"), emailInput = tr.querySelector(".inp-email"), locInput = tr.querySelector(".inp-location"), latInput = tr.querySelector(".inp-lat"), longInput = tr.querySelector(".inp-long");
+  const prevAutoId = tr.dataset.autoSewaSetu || "", idSwitched = prevAutoId !== "" && prevAutoId !== stVal, shouldOverwrite = forceOverwrite || idSwitched || !!SEWASETU_MASTER_PRESET[stVal] || !!customSewaSetuMaster[stVal];
+  let changed = false;
+  if (match.operator && (shouldOverwrite || !cur.operator || tr.dataset.opAutofilled === "1")) { updateField(rowKey, "operator", match.operator); if (opInput) { opInput.value = match.operator; flashAutofilled(opInput); } tr.dataset.opAutofilled = "1"; changed = true; }
+  if (match.cscId && (shouldOverwrite || !cur.cscId || tr.dataset.cscAutofilled === "1")) { updateField(rowKey, "cscId", match.cscId); if (cscInput) { cscInput.value = match.cscId; flashAutofilled(cscInput); } tr.dataset.cscAutofilled = "1"; changed = true; }
+  if (match.mobile && (shouldOverwrite || !cur.mobile || tr.dataset.mobAutofilled === "1")) { updateField(rowKey, "mobile", match.mobile); if (mobInput) { mobInput.value = match.mobile; mobInput.classList.toggle("invalid", match.mobile !== "" && !/^\d{10}$/.test(match.mobile)); flashAutofilled(mobInput); } tr.dataset.mobAutofilled = "1"; changed = true; }
+  if (match.email && (shouldOverwrite || !cur.email || tr.dataset.emailAutofilled === "1")) { updateField(rowKey, "email", match.email); if (emailInput) { emailInput.value = match.email; emailInput.classList.toggle("invalid", !isValidEmail(match.email)); flashAutofilled(emailInput); } tr.dataset.emailAutofilled = "1"; changed = true; }
+  if (match.location && (shouldOverwrite || !cur.location || tr.dataset.locAutofilled === "1")) { updateField(rowKey, "location", match.location); if (locInput) { locInput.value = match.location; flashAutofilled(locInput); } tr.dataset.locAutofilled = "1"; changed = true; }
+  if (match.lat && (shouldOverwrite || !cur.lat || tr.dataset.latAutofilled === "1")) { updateField(rowKey, "lat", match.lat); if (latInput) { latInput.value = match.lat; flashAutofilled(latInput); } tr.dataset.latAutofilled = "1"; changed = true; }
+  if (match.long && (shouldOverwrite || !cur.long || tr.dataset.longAutofilled === "1")) { updateField(rowKey, "long", match.long); if (longInput) { longInput.value = match.long; flashAutofilled(longInput); } tr.dataset.longAutofilled = "1"; changed = true; }
+  if (changed) { tr.dataset.autoSewaSetu = stVal; if (isCommit || forceOverwrite || !prevAutoId) showToast(`SEWA SETU ID "${stVal}" से विवरण ऑटो-फिल हो गए`); }
+}
+
+function syncSameSewaSetuEmptyFields(sourceRowKey, field) {
+  const srcRec = entries[sourceRowKey]; if (!srcRec || !srcRec.sewaSetuId || !srcRec[field]) return;
+  const st = srcRec.sewaSetuId.trim().toUpperCase(), val = field === "email" ? srcRec[field].trim().toLowerCase() : srcRec[field].trim().toUpperCase();
+  if (!st || !val) return;
+  let syncedCount = 0;
+  for (const [k, rec] of Object.entries(entries)) {
+    if (k === sourceRowKey) continue;
+    if ((rec.sewaSetuId || "").trim().toUpperCase() === st && !rec[field]) {
+      rec[field] = val; rec.modifiedAt = new Date().toISOString(); syncedCount++; queueRowPush(k, false);
+      const tr = document.getElementById(`row_${k}`);
+      if (tr) {
+        const clsMap = { operator: ".inp-operator", cscId: ".inp-cscId", mobile: ".inp-mobile", email: ".inp-email", location: ".inp-location", lat: ".inp-lat", long: ".inp-long" };
+        const inp = tr.querySelector(clsMap[field]);
+        if (inp) { inp.value = val; if (field === "mobile") inp.classList.toggle("invalid", val !== "" && !/^\d{10}$/.test(val)); if (field === "email") inp.classList.toggle("invalid", !isValidEmail(val)); flashAutofilled(inp); }
+        updateRowVisual(k);
+      }
+    }
+  }
+  if (syncedCount > 0) { persistData(); updateStats(); showToast(`समान SEWA SETU ID "${st}" वाली ${syncedCount} अन्य पंक्तियों में भी डेटा ऑटो-फिल हो गया`); }
+}
+
+function updateField(rowKey, field, value) {
+  if (!entries[rowKey]) entries[rowKey] = isExtraKey(rowKey) ? { _isExtra: true, gpCode: getGpCodeFromRowKey(rowKey), createdAt: Date.now() } : {};
+  let cleanVal;
+  if (field === "email") cleanVal = String(value || "").trim().toLowerCase();
+  else if (field === "tehsil") cleanVal = normalizeTehsil(value);
+  else if (field === "depositMode") cleanVal = normalizeMode(value);
+  else if (field === "sdDepositDate") cleanVal = String(value || "").trim();
+  else if (field === "sdDepositTime") cleanVal = normalizeTimeStr(value);
+  else cleanVal = String(value || "").trim().toUpperCase();
+
+  entries[rowKey][field] = cleanVal;
+  if (cleanVal && entries[rowKey]._justAdded) delete entries[rowKey]._justAdded;
+  const dispName = (document.getElementById("operatorDisplayName").value.trim() || ROLE_CONFIG[activeRole].label).toUpperCase();
+  entries[rowKey].modifiedBy = activeRole; entries[rowKey].modifiedByName = dispName; entries[rowKey].modifiedAt = new Date().toISOString();
+  if (!isExtraKey(rowKey) && !isRowFilled(entries[rowKey], rowKey)) { delete entries[rowKey]; queueRowPush(rowKey, true); }
+  else queueRowPush(rowKey, false);
+  persistData(); updateRowVisual(rowKey); updateStats();
+}
+
+function persistData() {
+  localStorage.setItem(getStorageKey(), JSON.stringify(entries));
+  document.getElementById("saveStatus").textContent = `Auto-Saved (${new Date().toLocaleTimeString("hi-IN")} | लाल रो = खाली)`;
+  changeCounter++;
+  if (document.getElementById("autoSnapToggle").checked && changeCounter % 10 === 0) createSnapshot(false);
+  if (document.getElementById("autoDownloadToggle").checked && changeCounter % 25 === 0) downloadBackup(true);
+}
+
+function updateRowVisual(rowKey) {
+  const tr = document.getElementById(`row_${rowKey}`); if (!tr) return;
+  const rec = entries[rowKey];
+  if (isRowFilled(rec, rowKey)) { tr.classList.add("row-filled"); tr.classList.remove("row-empty"); } else { tr.classList.remove("row-filled"); tr.classList.add("row-empty"); }
+  const pdfTd = tr.querySelector(".pdf-cell-td");
+  if (pdfTd) { const meta = pdfMetaMap[rowKey]; pdfTd.innerHTML = renderPdfCellHtml(rowKey) + `<span class="print-val pv-agreementPdf">${meta ? esc(meta.fileName) : ""}</span>`; }
+  const badgeCell = tr.querySelector(".entry-badge-cell");
+  if (badgeCell) badgeCell.innerHTML = renderEntryBadge(rec, rowKey);
+  ["tehsil", "pvtg", "agreementStatus", "atalPanchayat", "operator", "sewaSetuId", "cscId", "mobile", "email", "securityDeposit", "bankUtrNo", "sdDepositDate", "sdDepositTime", "depositMode", "location", "lat", "long"].forEach(f => {
+    const sp = tr.querySelector(`.pv-${f}`); if (sp) sp.textContent = (rec && rec[f]) ? (f === "email" ? rec[f].toLowerCase() : String(rec[f]).toUpperCase()) : "";
+  });
+}
+
+function renderEntryBadge(rec, rowKey = "") {
+  if (!rec || !isRowFilled(rec, rowKey)) return `<span class="badge b-empty">खाली</span>`;
+  if (rec.modifiedBy === "op1") return `<span class="badge b-op1" title="${esc(rec.modifiedByName || '')}">OP 1</span>`;
+  if (rec.modifiedBy === "op2") return `<span class="badge b-op2" title="${esc(rec.modifiedByName || '')}">OP 2</span>`;
+  return `<span class="badge b-admin" title="${esc(rec.modifiedByName || '')}">ADMIN</span>`;
+}
+
+function getFilteredRows() {
+  const q = document.getElementById("searchInput").value.trim().toLowerCase(), blk = document.getElementById("blockFilter").value, teh = document.getElementById("tehsilFilter").value, st = document.getElementById("statusFilter").value, pv = document.getElementById("pvtgFilter").value;
+  return getAllDisplayRows().filter(row => {
+    if (blk !== "ALL" && row.block !== blk) return false;
+    const rec = entries[row.rowKey] || {};
+    if (teh !== "ALL" && (rec.tehsil || "") !== teh) return false;
+    const filled = isRowFilled(rec, row.rowKey), hasPdf = !!pdfMetaMap[row.rowKey];
+    if (st === "FILLED" && !filled && !rec._justAdded) return false;
+    if (st === "PENDING" && filled) return false;
+    if (st === "PDF_UPLOADED" && !hasPdf) return false;
+    if (st === "PDF_PENDING" && hasPdf) return false;
+    if (st === "MULTI" && row.totalOpsForGp < 2) return false;
+    if (st === "op1" && (!filled || rec.modifiedBy !== "op1")) return false;
+    if (st === "op2" && (!filled || rec.modifiedBy !== "op2")) return false;
+    if (st === "admin" && (!filled || rec.modifiedBy !== "admin")) return false;
+    if (pv !== "ALL" && (rec.pvtg || "") !== pv) return false;
+    if (q) {
+      const pdfName = (pdfMetaMap[row.rowKey] && pdfMetaMap[row.rowKey].fileName) || "";
+      const hay = `${row.sno} ${row.block} ${row.code} ${row.gp} ${rec.tehsil || ""} ${rec.agreementStatus || ""} ${pdfName} ${rec.atalPanchayat || ""} ${rec.operator || ""} ${rec.sewaSetuId || ""} ${rec.cscId || ""} ${rec.mobile || ""} ${rec.email || ""} ${rec.securityDeposit || ""} ${rec.bankUtrNo || ""} ${rec.sdDepositDate || ""} ${rec.depositMode || ""} ${rec.location || ""} ${rec.lat || ""} ${rec.long || ""}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+}
+
+function resetPageAndRender() { currentPage = 1; renderTable(); }
+
+function renderTable() {
+  const filtered = getFilteredRows(), pageSize = parseInt(document.getElementById("pageSize").value, 10) || 100, totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
+  if (currentPage > totalPages) currentPage = totalPages;
+  const start = (currentPage - 1) * pageSize, slice = filtered.slice(start, start + pageSize), tbody = document.getElementById("tableBody");
+  let html = "";
+
+  for (const row of slice) {
+    const { rowKey, gpCode, isExtra, opNum, sno, block, code, gp } = row, rec = entries[rowKey] || {}, statusCls = isRowFilled(rec, rowKey) ? "row-filled" : "row-empty", extraCls = isExtra ? "row-extra" : "";
+    const mobInvalid = (rec.mobile && !/^\d{10}$/.test(rec.mobile)) ? "invalid" : "", emailInvalid = (rec.email && !isValidEmail(rec.email)) ? "invalid" : "", dateInvalid = (rec.sdDepositDate && !isValidDdMmYyyy(rec.sdDepositDate)) ? "invalid" : "", opBadge = isExtra ? `<span class="badge b-extra">OP #${opNum}</span>` : "", pdfMeta = pdfMetaMap[rowKey];
+    const tehsilOpts = `<option value="" ${!rec.tehsil ? "selected" : ""}>-- चुनें --</option>` + TEHSIL_LIST.map(t => `<option value="${t}" ${rec.tehsil === t ? "selected" : ""}>${t}</option>`).join("");
+
+    html += `<tr id="row_${rowKey}" class="${extraCls} ${statusCls}">
+      <td><strong>${sno}</strong>${opBadge}</td>
+      <td>${esc(block)}</td>
+      <td><code>${esc(code)}</code></td>
+      <td><strong>${esc(gp)}</strong></td>
+      <td><select class="sel-tehsil" onchange="updateField('${rowKey}','tehsil',this.value)">${tehsilOpts}</select><span class="print-val pv-tehsil">${esc(rec.tehsil || "")}</span></td>
+      <td><select class="sel-pvtg" onchange="updateField('${rowKey}','pvtg',this.value)"><option value="" ${!rec.pvtg ? "selected" : ""}>-- चुनें --</option><option value="YES" ${rec.pvtg === "YES" ? "selected" : ""}>YES</option><option value="NO" ${rec.pvtg === "NO" ? "selected" : ""}>NO</option></select><span class="print-val pv-pvtg">${esc(rec.pvtg || "")}</span></td>
+      <td><select class="sel-agreementStatus" onchange="updateField('${rowKey}','agreementStatus',this.value)"><option value="" ${!rec.agreementStatus ? "selected" : ""}>-- चुनें --</option><option value="YES" ${rec.agreementStatus === "YES" ? "selected" : ""}>YES</option><option value="NO" ${rec.agreementStatus === "NO" ? "selected" : ""}>NO</option></select><span class="print-val pv-agreementStatus">${esc(rec.agreementStatus || "")}</span></td>
+      <td class="pdf-cell-td">${renderPdfCellHtml(rowKey)}<span class="print-val pv-agreementPdf">${pdfMeta ? esc(pdfMeta.fileName) : ""}</span></td>
+      <td><select class="sel-atalPanchayat" onchange="updateField('${rowKey}','atalPanchayat',this.value)"><option value="" ${!rec.atalPanchayat ? "selected" : ""}>-- चुनें --</option><option value="YES" ${rec.atalPanchayat === "YES" ? "selected" : ""}>YES</option><option value="NO" ${rec.atalPanchayat === "NO" ? "selected" : ""}>NO</option></select><span class="print-val pv-atalPanchayat">${esc(rec.atalPanchayat || "")}</span></td>
+      <td><div class="combo-wrap"><input type="text" class="upper-input inp-operator" value="${esc(rec.operator || "")}" placeholder="संचालक नाम" oninput="forceUpperCase(this); document.getElementById('row_${rowKey}').dataset.opAutofilled='0'; updateField('${rowKey}','operator',this.value)" onchange="learnSewaSetuMasterFromRow('${rowKey}'); syncSameSewaSetuEmptyFields('${rowKey}','operator')" /><button type="button" class="dd-btn" onclick="openComboPopover(this, 'operator', 'table', '${rowKey}')">▾</button></div><span class="print-val pv-operator">${esc(rec.operator || "")}</span></td>
+      <td><div class="combo-wrap"><input type="text" class="upper-input inp-sewaSetuId" value="${esc(rec.sewaSetuId || "")}" placeholder="SEWA SETU ID" oninput="handleTableSewaSetuId('${rowKey}', this, false, false)" onchange="handleTableSewaSetuId('${rowKey}', this, true, false); learnSewaSetuMasterFromRow('${rowKey}')" /><button type="button" class="dd-btn" onclick="openComboPopover(this, 'sewaSetuId', 'table', '${rowKey}')">▾</button></div><span class="print-val pv-sewaSetuId">${esc(rec.sewaSetuId || "")}</span></td>
+      <td><div class="combo-wrap"><input type="text" class="upper-input inp-cscId" value="${esc(rec.cscId || "")}" placeholder="CSC ID" oninput="forceUpperCase(this); document.getElementById('row_${rowKey}').dataset.cscAutofilled='0'; updateField('${rowKey}','cscId',this.value)" onchange="learnSewaSetuMasterFromRow('${rowKey}'); syncSameSewaSetuEmptyFields('${rowKey}','cscId')" /><button type="button" class="dd-btn" onclick="openComboPopover(this, 'cscId', 'table', '${rowKey}')">▾</button></div><span class="print-val pv-cscId">${esc(rec.cscId || "")}</span></td>
+      <td><div class="combo-wrap"><input type="text" maxlength="10" class="upper-input inp-mobile ${mobInvalid}" value="${esc(rec.mobile || "")}" placeholder="10 अंक" oninput="forceUpperCase(this); document.getElementById('row_${rowKey}').dataset.mobAutofilled='0'; this.classList.toggle('invalid', this.value.trim() !== '' && !/^\\d{10}$/.test(this.value.trim())); updateField('${rowKey}','mobile',this.value)" onchange="learnSewaSetuMasterFromRow('${rowKey}'); syncSameSewaSetuEmptyFields('${rowKey}','mobile')" /><button type="button" class="dd-btn" onclick="openComboPopover(this, 'mobile', 'table', '${rowKey}')">▾</button></div><span class="print-val pv-mobile">${esc(rec.mobile || "")}</span></td>
+      <td><input type="email" class="lower-input inp-email ${emailInvalid}" value="${esc(rec.email || "")}" placeholder="example@gmail.com" oninput="this.value = this.value.toLowerCase(); document.getElementById('row_${rowKey}').dataset.emailAutofilled='0'; this.classList.toggle('invalid', !isValidEmail(this.value)); updateField('${rowKey}','email',this.value)" onchange="learnSewaSetuMasterFromRow('${rowKey}'); syncSameSewaSetuEmptyFields('${rowKey}','email')" /><span class="print-val pv-email">${esc(rec.email || "")}</span></td>
+      <td><select class="sel-securityDeposit" onchange="updateField('${rowKey}','securityDeposit',this.value)"><option value="" ${!rec.securityDeposit ? "selected" : ""}>-- चुनें --</option><option value="YES" ${rec.securityDeposit === "YES" ? "selected" : ""}>YES</option><option value="NO" ${rec.securityDeposit === "NO" ? "selected" : ""}>NO</option></select><span class="print-val pv-securityDeposit">${esc(rec.securityDeposit || "")}</span></td>
+      <td><input type="text" class="upper-input inp-bankUtrNo" value="${esc(rec.bankUtrNo || "")}" placeholder="BANK UTR NO" oninput="forceUpperCase(this); updateField('${rowKey}','bankUtrNo',this.value)" /><span class="print-val pv-bankUtrNo">${esc(rec.bankUtrNo || "")}</span></td>
+      <td><input type="text" maxlength="10" inputmode="numeric" class="inp-sdDepositDate ${dateInvalid}" value="${esc(rec.sdDepositDate || "")}" placeholder="DD/MM/YYYY" oninput="handleTableDateInput('${rowKey}', this, event)" onchange="this.value = normalizeDateStr(this.value); this.classList.toggle('invalid', !isValidDdMmYyyy(this.value)); updateField('${rowKey}','sdDepositDate',this.value)" /><span class="print-val pv-sdDepositDate">${esc(rec.sdDepositDate || "")}</span></td>
+      <td><input type="time" class="inp-sdDepositTime" value="${esc(rec.sdDepositTime || "")}" onchange="updateField('${rowKey}','sdDepositTime',this.value)" /><span class="print-val pv-sdDepositTime">${esc(rec.sdDepositTime || "")}</span></td>
+      <td><select class="sel-depositMode" onchange="updateField('${rowKey}','depositMode',this.value)"><option value="" ${!rec.depositMode ? "selected" : ""}>-- चुनें --</option><option value="ONLINE" ${rec.depositMode === "ONLINE" ? "selected" : ""}>ONLINE</option><option value="OFFLINE" ${rec.depositMode === "OFFLINE" ? "selected" : ""}>OFFLINE</option></select><span class="print-val pv-depositMode">${esc(rec.depositMode || "")}</span></td>
+      <td><div class="combo-wrap"><input type="text" class="upper-input inp-location" value="${esc(rec.location || "")}" placeholder="केंद्र लोकेशन" oninput="forceUpperCase(this); document.getElementById('row_${rowKey}').dataset.locAutofilled='0'; updateField('${rowKey}','location',this.value)" onchange="learnSewaSetuMasterFromRow('${rowKey}'); syncSameSewaSetuEmptyFields('${rowKey}','location')" /><button type="button" class="dd-btn" onclick="openComboPopover(this, 'location', 'table', '${rowKey}')">▾</button></div><span class="print-val pv-location">${esc(rec.location || "")}</span></td>
+      <td><input type="text" class="upper-input inp-lat" inputmode="decimal" value="${esc(rec.lat || "")}" placeholder="LAT" oninput="forceUpperCase(this); document.getElementById('row_${rowKey}').dataset.latAutofilled='0'; updateField('${rowKey}','lat',this.value)" onchange="learnSewaSetuMasterFromRow('${rowKey}'); syncSameSewaSetuEmptyFields('${rowKey}','lat')" /><span class="print-val pv-lat">${esc(rec.lat || "")}</span></td>
+      <td><input type="text" class="upper-input inp-long" inputmode="decimal" value="${esc(rec.long || "")}" placeholder="LONG" oninput="forceUpperCase(this); document.getElementById('row_${rowKey}').dataset.longAutofilled='0'; updateField('${rowKey}','long',this.value)" onchange="learnSewaSetuMasterFromRow('${rowKey}'); syncSameSewaSetuEmptyFields('${rowKey}','long')" /><span class="print-val pv-long">${esc(rec.long || "")}</span></td>
+      <td class="meta-col no-print entry-badge-cell">${renderEntryBadge(rec, rowKey)}</td>
+      <td class="action-col no-print"><div class="row-actions"><button class="btn-mini add" title="इसी GP में नया केंद्र जोड़ें" onclick="addOperatorRowForGp('${gpCode}', false)">➕ Add</button><button class="btn-mini" title="फॉर्म में खोलें" onclick="openFormModal('${rowKey}')">📝</button>${isExtra ? `<button class="btn-mini del" title="हटाएं" onclick="removeExtraRow('${rowKey}')">🗑️</button>` : ""}</div></td>
+    </tr>`;
+  }
+  if (slice.length === 0) html = `<tr><td colspan="24" style="text-align:center; padding:24px; color:#64748b;">कोई ग्राम पंचायत नहीं मिली।</td></tr>`;
+  tbody.innerHTML = html;
+  document.getElementById("pageInfo").textContent = `दिखा रहे हैं ${filtered.length ? start + 1 : 0} - ${Math.min(start + pageSize, filtered.length)} (कुल फिल्टर पंक्तियाँ: ${filtered.length}) | पेज ${currentPage} / ${totalPages}`;
+}
+
+function changePage(delta) { const filtered = getFilteredRows(), pageSize = parseInt(document.getElementById("pageSize").value, 10) || 100, totalPages = Math.max(1, Math.ceil(filtered.length / pageSize)); currentPage = Math.min(totalPages, Math.max(1, currentPage + delta)); renderTable(); }
+
+function updateStats() {
+  const totalGps = gpsList.length, allRows = getAllDisplayRows();
+  let filledGps = 0, totalFilledEntries = 0, pvtgYes = 0, atalYes = 0, sdYes = 0, pdfCount = 0, op1 = 0, op2 = 0, adm = 0;
+  const gpFilledSet = new Set();
+  for (const row of allRows) {
+    const rec = entries[row.rowKey];
+    if (pdfMetaMap[row.rowKey]) pdfCount++;
+    if (isRowFilled(rec, row.rowKey)) { totalFilledEntries++; gpFilledSet.add(row.gpCode); if (rec && rec.modifiedBy === "op1") op1++; else if (rec && rec.modifiedBy === "op2") op2++; else adm++; }
+    if (rec) { if (!row.isExtra && rec.pvtg === "YES") pvtgYes++; if (rec.atalPanchayat === "YES") atalYes++; if (rec.securityDeposit === "YES") sdYes++; }
+  }
+  filledGps = gpFilledSet.size;
+  document.getElementById("statTotal").textContent = totalGps;
+  document.getElementById("statTotalRows").textContent = `कुल पंक्तियाँ: ${allRows.length} (अतिरिक्त केंद्र: ${allRows.length - totalGps})`;
+  document.getElementById("statFilled").textContent = filledGps;
+  document.getElementById("statPending").textContent = totalGps - filledGps;
+  document.getElementById("statPercent").textContent = `${totalGps ? ((filledGps / totalGps) * 100).toFixed(1) : "0.0"}% पूर्ण | कुल एंट्री: ${totalFilledEntries}`;
+  document.getElementById("statPdfCount").textContent = `${pdfCount} PDF`;
+  document.getElementById("statPvtgNo").textContent = `PVTG: ${pvtgYes} | अटल: ${atalYes} | SD: ${sdYes}`;
+  document.getElementById("statSources").textContent = `Op1: ${op1} | Op2: ${op2} | Adm: ${adm}`;
+}
+
+/* ---------------- Modal Form Entry ---------------- */
+function openFormModal(rowKey) {
+  currentModalRowKey = rowKey;
+  const gpCode = getGpCodeFromRowKey(rowKey), gpRow = GP_BY_CODE[gpCode]; if (!gpRow) return;
+  const [sno, block, , gp] = gpRow, rec = entries[rowKey] || {}, extraTag = isExtraKey(rowKey) ? " [अतिरिक्त केंद्र पंक्ति]" : "";
+  document.getElementById("formModalTitle").textContent = `${gp} (${block})${extraTag}`;
+  document.getElementById("formModalMeta").textContent = `S.No.: ${sno} | Local Body Code: ${gpCode}`;
+  document.getElementById("m_tehsil").value = normalizeTehsil(rec.tehsil || "");
+  document.getElementById("m_pvtg").value = (rec.pvtg || "").toUpperCase();
+  document.getElementById("m_agreementStatus").value = (rec.agreementStatus || "").toUpperCase();
+  document.getElementById("m_atalPanchayat").value = (rec.atalPanchayat || "").toUpperCase();
+  document.getElementById("m_sewaSetuId").value = (rec.sewaSetuId || "").toUpperCase();
+  document.getElementById("m_operator").value = (rec.operator || "").toUpperCase();
+  document.getElementById("m_cscId").value = (rec.cscId || "").toUpperCase();
+  document.getElementById("m_mobile").value = (rec.mobile || "").toUpperCase();
+  document.getElementById("m_email").value = (rec.email || "").toLowerCase();
+  document.getElementById("m_securityDeposit").value = (rec.securityDeposit || "").toUpperCase();
+  document.getElementById("m_bankUtrNo").value = (rec.bankUtrNo || "").toUpperCase();
+  const mDate = document.getElementById("m_sdDepositDate");
+  mDate.value = normalizeDateStr(rec.sdDepositDate || "");
+  mDate.classList.toggle("invalid", mDate.value !== "" && !isValidDdMmYyyy(mDate.value));
+  document.getElementById("m_sdDepositTime").value = rec.sdDepositTime || "";
+  document.getElementById("m_depositMode").value = normalizeMode(rec.depositMode || "");
+  document.getElementById("m_location").value = (rec.location || "").toUpperCase();
+  document.getElementById("m_lat").value = (rec.lat || "").toUpperCase();
+  document.getElementById("m_long").value = (rec.long || "").toUpperCase();
+  renderModalPdfBox(rowKey);
+  document.getElementById("m_sewaSetuId").dataset.autoSewaSetu = (rec.sewaSetuId || "").toUpperCase();
+  document.getElementById("formModal").classList.add("open");
+}
+
+function autoFillModalBySewaSetuId(isCommit, forceOverwrite = false) {
+  const stInput = document.getElementById("m_sewaSetuId"), st = stInput.value.trim().toUpperCase(), match = getSewaSetuMasterData(st, currentModalRowKey); if (!match) return;
+  const opEl = document.getElementById("m_operator"), cscEl = document.getElementById("m_cscId"), mobEl = document.getElementById("m_mobile"), emailEl = document.getElementById("m_email"), locEl = document.getElementById("m_location"), latEl = document.getElementById("m_lat"), longEl = document.getElementById("m_long");
+  const prevAuto = stInput.dataset.autoSewaSetu || "", switched = prevAuto !== "" && prevAuto !== st, shouldOverwrite = forceOverwrite || switched || !!SEWASETU_MASTER_PRESET[st] || !!customSewaSetuMaster[st];
+  let filled = false;
+  if (match.operator && (shouldOverwrite || !opEl.value.trim() || opEl.dataset.af === "1")) { opEl.value = match.operator; opEl.dataset.af = "1"; flashAutofilled(opEl); filled = true; }
+  if (match.cscId && (shouldOverwrite || !cscEl.value.trim() || cscEl.dataset.af === "1")) { cscEl.value = match.cscId; cscEl.dataset.af = "1"; flashAutofilled(cscEl); filled = true; }
+  if (match.mobile && (shouldOverwrite || !mobEl.value.trim() || mobEl.dataset.af === "1")) { mobEl.value = match.mobile; mobEl.dataset.af = "1"; flashAutofilled(mobEl); filled = true; }
+  if (match.email && (shouldOverwrite || !emailEl.value.trim() || emailEl.dataset.af === "1")) { emailEl.value = match.email; emailEl.dataset.af = "1"; flashAutofilled(emailEl); filled = true; }
+  if (match.location && (shouldOverwrite || !locEl.value.trim() || locEl.dataset.af === "1")) { locEl.value = match.location; locEl.dataset.af = "1"; flashAutofilled(locEl); filled = true; }
+  if (match.lat && (shouldOverwrite || !latEl.value.trim() || latEl.dataset.af === "1")) { latEl.value = match.lat; latEl.dataset.af = "1"; flashAutofilled(latEl); filled = true; }
+  if (match.long && (shouldOverwrite || !longEl.value.trim() || longEl.dataset.af === "1")) { longEl.value = match.long; longEl.dataset.af = "1"; flashAutofilled(longEl); filled = true; }
+  if (filled) { stInput.dataset.autoSewaSetu = st; if (isCommit || forceOverwrite || !prevAuto) showToast(`SEWA SETU ID "${st}" से विवरण भर गए`); }
+}
+
+function saveModalForm(closeAfter = false) {
+  if (!currentModalRowKey) return;
+  const rowKey = currentModalRowKey, gpCode = getGpCodeFromRowKey(rowKey);
+  const tehsil = normalizeTehsil(document.getElementById("m_tehsil").value), pvtg = document.getElementById("m_pvtg").value.trim().toUpperCase(), agreementStatus = document.getElementById("m_agreementStatus").value.trim().toUpperCase(), atalPanchayat = document.getElementById("m_atalPanchayat").value.trim().toUpperCase(), sewaSetuId = document.getElementById("m_sewaSetuId").value.trim().toUpperCase(), operator = document.getElementById("m_operator").value.trim().toUpperCase(), cscId = document.getElementById("m_cscId").value.trim().toUpperCase(), mobile = document.getElementById("m_mobile").value.trim().toUpperCase(), email = document.getElementById("m_email").value.trim().toLowerCase(), securityDeposit = document.getElementById("m_securityDeposit").value.trim().toUpperCase(), bankUtrNo = document.getElementById("m_bankUtrNo").value.trim().toUpperCase(), sdDepositDate = normalizeDateStr(document.getElementById("m_sdDepositDate").value), sdDepositTime = normalizeTimeStr(document.getElementById("m_sdDepositTime").value), depositMode = normalizeMode(document.getElementById("m_depositMode").value), location = document.getElementById("m_location").value.trim().toUpperCase(), lat = document.getElementById("m_lat").value.trim().toUpperCase(), longVal = document.getElementById("m_long").value.trim().toUpperCase();
+  const existing = entries[rowKey] || {}, dispName = (document.getElementById("operatorDisplayName").value.trim() || ROLE_CONFIG[activeRole].label).toUpperCase(), pdfName = (pdfMetaMap[rowKey] && pdfMetaMap[rowKey].fileName) || existing.agreementPdfName || "";
+
+  if (!isExtraKey(rowKey) && !tehsil && !pvtg && !agreementStatus && !pdfName && !atalPanchayat && !sewaSetuId && !operator && !cscId && !mobile && !email && !securityDeposit && !bankUtrNo && !sdDepositDate && !sdDepositTime && !depositMode && !location && !lat && !longVal) {
+    delete entries[rowKey]; queueRowPush(rowKey, true);
+  } else {
+    entries[rowKey] = { ...(isExtraKey(rowKey) ? { _isExtra: true, gpCode, createdAt: existing.createdAt || Date.now() } : {}), tehsil, pvtg, agreementStatus, agreementPdfName: pdfName, atalPanchayat, operator, sewaSetuId, cscId, mobile, email, securityDeposit, bankUtrNo, sdDepositDate, sdDepositTime, depositMode, location, lat, long: longVal, modifiedBy: activeRole, modifiedByName: dispName, modifiedAt: new Date().toISOString() };
+    learnSewaSetuMasterFromRow(rowKey); queueRowPush(rowKey, false);
+    ["operator", "cscId", "mobile", "email", "location", "lat", "long"].forEach(f => syncSameSewaSetuEmptyFields(rowKey, f));
+  }
+  persistData(); updateStats(); renderTable(); showToast("ग्राम पंचायत डेटा सेव व सिंक हो गया");
+  if (closeAfter) closeModal("formModal");
+}
+function saveModalAndAddOperator() { if (!currentModalRowKey) return; const gpCode = getGpCodeFromRowKey(currentModalRowKey); saveModalForm(false); addOperatorRowForGp(gpCode, true); }
+function saveModalAndNext(step) { saveModalForm(false); const filtered = getFilteredRows(), idx = filtered.findIndex(r => r.rowKey === currentModalRowKey), nextIdx = idx + step; if (nextIdx >= 0 && nextIdx < filtered.length) openFormModal(filtered[nextIdx].rowKey); else showToast("लिस्ट की सीमा समाप्त!"); }
+
+/* ---------------- Backup, Snapshots & Restore ---------------- */
+function buildBackupPayload() {
+  const dispName = (document.getElementById("operatorDisplayName").value.trim() || ROLE_CONFIG[activeRole].label).toUpperCase(), cleanEntries = normalizeAllEntriesUpper(entries);
+  let filledCount = 0; for (const [k, rec] of Object.entries(cleanEntries)) if (isRowFilled(rec, k)) filledCount++;
+  return { app: "GP_SEWASETU_MASTER", version: 6, role: activeRole, operatorDisplayName: dispName, exportedAt: new Date().toISOString(), filledCount, gpsList, dropdownLists, customSewaSetuMaster, entries: cleanEntries };
+}
+function downloadBackup(isAuto = false) {
+  const payload = buildBackupPayload(), ts = new Date().toISOString().replace(/[:.]/g, "-").slice(0, 19), safeName = (payload.operatorDisplayName || activeRole).replace(/[^a-zA-Z0-9_-]/g, "_");
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" }), a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = `GP_SewaSetu_Backup_${activeRole}_${safeName}_${ts}.json`; a.click(); URL.revokeObjectURL(a.href);
+  showToast(isAuto ? `ऑटो-बैकअप फाइल डाउनलोड हुई` : `बैकअप डाउनलोड हो गया (${payload.filledCount} पंक्तियाँ)`);
+}
+function startAutoSnapshotTimer() { if (autoSnapTimer) clearInterval(autoSnapTimer); autoSnapTimer = setInterval(() => { if (document.getElementById("autoSnapToggle").checked && Object.keys(entries).length > 0) createSnapshot(false); }, 180000); }
+function createSnapshot(manual = false) {
+  const snaps = JSON.parse(localStorage.getItem(getSnapshotKey()) || "[]"), payload = buildBackupPayload();
+  snaps.unshift({ id: Date.now(), timeStr: new Date().toLocaleString("hi-IN"), filledCount: payload.filledCount, entries: payload.entries });
+  if (snaps.length > 12) snaps.pop(); localStorage.setItem(getSnapshotKey(), JSON.stringify(snaps)); updateSnapshotCount();
+  if (manual) showToast("स्नैपशॉट सेव हो गया");
+}
+function updateSnapshotCount() { document.getElementById("snapCount").textContent = JSON.parse(localStorage.getItem(getSnapshotKey()) || "[]").length; }
+function openSnapshotModal() {
+  const snaps = JSON.parse(localStorage.getItem(getSnapshotKey()) || "[]"), list = document.getElementById("snapshotList");
+  list.innerHTML = snaps.length ? snaps.map(s => `<div class="snapshot-item"><div><strong>${esc(s.timeStr)}</strong><br><span style="color:#475569;">भरी हुई पंक्तियाँ: ${s.filledCount}</span></div><button class="btn-primary" style="padding:5px 10px; font-size:12px;" onclick="restoreSnapshot(${s.id})">रिस्टोर करें</button></div>`).join("") : `<div style="padding:16px; text-align:center; color:#64748b;">अभी कोई स्नैपशॉट उपलब्ध नहीं है।</div>`;
+  document.getElementById("snapshotModal").classList.add("open");
+}
+function restoreSnapshot(id) {
+  const snaps = JSON.parse(localStorage.getItem(getSnapshotKey()) || "[]"), snap = snaps.find(s => s.id === id);
+  if (!snap || !confirm(`क्या आप ${snap.timeStr} का स्नैपशॉट रिस्टोर करना चाहते हैं?`)) return;
+  entries = normalizeAllEntriesUpper(snap.entries || {}); persistData();
+  for (const rk of Object.keys(entries)) queueRowPush(rk, false);
+  updateStats(); renderTable(); closeModal("snapshotModal"); showToast("स्नैपशॉट रिस्टोर व सिंक हो गया");
+}
+function openRestoreModal() { document.getElementById("restoreFilesInput").value = ""; document.getElementById("mergeResultBox").style.display = "none"; document.getElementById("restoreMode").value = "merge"; document.getElementById("restoreModal").classList.add("open"); }
+
+async function processRestoreFiles() {
+  const files = Array.from(document.getElementById("restoreFilesInput").files || []), mode = document.getElementById("restoreMode").value;
+  if (files.length === 0) { alert("कृपया कम से कम एक .json बैकअप फाइल चुनें।"); return; }
+  if (mode === "replace" && files.length > 1) { alert("Full Replace मोड में केवल एक फाइल चुनें।"); return; }
+  createSnapshot(false);
+  try {
+    const parsedBackups = [];
+    for (const f of files) { const json = JSON.parse(await f.text()); if (!json || typeof json.entries !== "object") throw new Error(`फाइल "${f.name}" मान्य नहीं है।`); parsedBackups.push({ fileName: f.name, data: json }); }
+    if (mode === "replace") {
+      const d = parsedBackups[0].data; entries = normalizeAllEntriesUpper(d.entries || {});
+      if (Array.isArray(d.gpsList) && d.gpsList.length > 0) { gpsList = d.gpsList.map(([s, b, c, g]) => [Number(s) || 1, String(b || "").trim(), String(c || "").trim().toUpperCase(), String(g || "").trim().toUpperCase()]); saveGpsList(); }
+      if (d.dropdownLists) { ALL_LIST_KEYS.forEach(k => { if (Array.isArray(d.dropdownLists[k])) dropdownLists[k] = sortUniqueUpper(d.dropdownLists[k]); }); saveDropdownLists(); }
+      if (d.customSewaSetuMaster) { customSewaSetuMaster = d.customSewaSetuMaster; saveCustomSewaSetuMaster(); }
+      persistData(); updateStats(); renderTable(); if (getCloudUrl()) await pushAllToCloudNow();
+      document.getElementById("mergeResultBox").style.display = "block"; document.getElementById("mergeResultBox").innerHTML = `✅ <b>Full Replace पूर्ण!</b>`; return;
+    }
+
+    let addedCount = 0, updatedByLatest = 0, filledMissingFields = 0;
+    const perFileSummary = [], changedKeys = new Set();
+    const allFields = ["tehsil", "pvtg", "agreementStatus", "agreementPdfName", "atalPanchayat", "operator", "sewaSetuId", "cscId", "mobile", "email", "securityDeposit", "bankUtrNo", "sdDepositDate", "sdDepositTime", "depositMode", "location", "lat", "long"];
+    for (const b of parsedBackups) {
+      if (Array.isArray(b.data.gpsList)) for (const [s, blk, cd, gp] of b.data.gpsList) { const codeU = String(cd || "").trim().toUpperCase(); if (codeU && !GP_BY_CODE[codeU]) { gpsList.push([Number(s) || 1, String(blk || "").trim(), codeU, String(gp || "").trim().toUpperCase()]); GP_BY_CODE[codeU] = gpsList[gpsList.length - 1]; } }
+      if (b.data.dropdownLists) ALL_LIST_KEYS.forEach(k => { if (Array.isArray(b.data.dropdownLists[k])) dropdownLists[k] = sortUniqueUpper([...dropdownLists[k], ...b.data.dropdownLists[k]]); });
+      if (b.data.customSewaSetuMaster) Object.assign(customSewaSetuMaster, b.data.customSewaSetuMaster);
+      const bEntries = b.data.entries || {}, bRole = b.data.role || "op1", bName = String(b.data.operatorDisplayName || bRole).toUpperCase();
+      let fileUsed = 0;
+      for (const [rowKey, rawIncoming] of Object.entries(bEntries)) {
+        const incoming = normalizeRecordUpper({ ...rawIncoming, modifiedBy: rawIncoming.modifiedBy || bRole, modifiedByName: rawIncoming.modifiedByName || bName, modifiedAt: rawIncoming.modifiedAt || b.data.exportedAt || new Date().toISOString() }, rowKey);
+        if (!isRowFilled(incoming, rowKey)) continue;
+        const existing = entries[rowKey];
+        if (!existing || !isRowFilled(existing, rowKey)) { entries[rowKey] = incoming; addedCount++; fileUsed++; changedKeys.add(rowKey); }
+        else {
+          const exTime = new Date(existing.modifiedAt || 0).getTime(), inTime = new Date(incoming.modifiedAt || 0).getTime();
+          if (inTime > exTime) {
+            const merged = { ...(isExtraKey(rowKey) ? { _isExtra: true, gpCode: incoming.gpCode || getGpCodeFromRowKey(rowKey), createdAt: existing.createdAt || incoming.createdAt || Date.now() } : {}), modifiedBy: incoming.modifiedBy, modifiedByName: incoming.modifiedByName, modifiedAt: incoming.modifiedAt };
+            allFields.forEach(f => { merged[f] = incoming[f] || existing[f] || ""; });
+            entries[rowKey] = merged; updatedByLatest++; fileUsed++; changedKeys.add(rowKey);
+          } else {
+            let ff = false; allFields.forEach(f => { if (!existing[f] && incoming[f]) { existing[f] = incoming[f]; ff = true; } });
+            if (ff) { filledMissingFields++; fileUsed++; changedKeys.add(rowKey); }
+          }
+        }
+      }
+      perFileSummary.push(`• <b>${esc(b.fileName)}</b> (${esc(bName)}): ${fileUsed} पंक्तियाँ मर्ज हुईं`);
+    }
+    saveGpsList(); saveDropdownLists(); saveCustomSewaSetuMaster(); persistData();
+    changedKeys.forEach(k => queueRowPush(k, false)); pushConfigToCloud(); updateStats(); renderTable();
+    const box = document.getElementById("mergeResultBox"); box.style.display = "block";
+    box.innerHTML = `<strong>✅ Smart Merge पूर्ण!</strong><br>${perFileSummary.join("<br>")}<hr style="border:none;border-top:1px solid #86efac;margin:6px 0;">नई पंक्तियाँ: <b>${addedCount}</b> | अपडेट: <b>${updatedByLatest}</b> | अधूरे कॉलम पूर्ण: <b>${filledMissingFields}</b>`;
+    showToast("मर्ज पूर्ण!");
+  } catch (err) { alert("रिस्टोर त्रुटि: " + err.message); }
+}
+
+async function clearCurrentRoleData() {
+  if (activeRole !== "admin") return;
+  if (!confirm("चेतावनी: क्या आप वाकई सारा डेटा (और अपलोड किए गए PDFs) खाली करना चाहते हैं?")) return;
+  createSnapshot(false); entries = {};
+  for (const rk of Object.keys(pdfMetaMap)) { try { await deletePdfFromDB(rk); } catch (e) {} }
+  pdfMetaMap = {}; persistData(); if (getCloudUrl()) pushAllToCloudNow(); updateStats(); renderTable(); showToast("डेटा रीसेट हो गया");
+}
+
+/* ---------------- Print, PDF & Excel Export ---------------- */
+function getExportRows() {
+  const scope = document.getElementById("exportScope").value, source = scope === "FILTERED" ? getFilteredRows() : getAllDisplayRows();
+  return source.map(row => {
+    const rec = entries[row.rowKey] || {}, pdfMeta = pdfMetaMap[row.rowKey], pdfName = (pdfMeta && pdfMeta.fileName) || rec.agreementPdfName || "";
+    return {
+      sno: row.sno, block: row.block, code: row.code, gp: row.gp.toUpperCase(), tehsil: (rec.tehsil || "").toUpperCase(),
+      pvtg: (rec.pvtg || "").toUpperCase(), agreementStatus: (rec.agreementStatus || "").toUpperCase(),
+      agreementPdf: pdfName ? `UPLOADED (${pdfName})` : "NOT UPLOADED", agreementPdfShort: pdfName ? "YES" : "NO",
+      atalPanchayat: (rec.atalPanchayat || "").toUpperCase(), operator: (rec.operator || "").toUpperCase(),
+      sewaSetuId: (rec.sewaSetuId || "").toUpperCase(), cscId: (rec.cscId || "").toUpperCase(),
+      mobile: (rec.mobile || "").toUpperCase(), email: (rec.email || "").toLowerCase(),
+      securityDeposit: (rec.securityDeposit || "").toUpperCase(), bankUtrNo: (rec.bankUtrNo || "").toUpperCase(),
+      sdDepositDate: normalizeDateStr(rec.sdDepositDate || ""), sdDepositTime: rec.sdDepositTime || "", depositMode: (rec.depositMode || "").toUpperCase(),
+      location: (rec.location || "").toUpperCase(), lat: (rec.lat || "").toUpperCase(), long: (rec.long || "").toUpperCase(),
+      entryBy: isRowFilled(rec, row.rowKey) ? String(rec.modifiedByName || rec.modifiedBy || "").toUpperCase() : ""
+    };
+  });
+}
+
+function printTable() {
+  const scope = document.getElementById("exportScope").value, prevPageSize = document.getElementById("pageSize").value, prevPage = currentPage, totalDisplay = getAllDisplayRows().length;
+  closeComboPopover(); document.getElementById("pageSize").value = "9999";
+  if (scope === "ALL") {
+    const b = document.getElementById("blockFilter").value, t = document.getElementById("tehsilFilter").value, s = document.getElementById("statusFilter").value, p = document.getElementById("pvtgFilter").value, q = document.getElementById("searchInput").value;
+    document.getElementById("blockFilter").value = "ALL"; document.getElementById("tehsilFilter").value = "ALL"; document.getElementById("statusFilter").value = "ALL"; document.getElementById("pvtgFilter").value = "ALL"; document.getElementById("searchInput").value = "";
+    renderTable(); document.getElementById("printMetaInfo").textContent = `रोल: ${ROLE_CONFIG[activeRole].label} | दिनांक: ${new Date().toLocaleString("hi-IN")} | कुल पंक्तियाँ: ${totalDisplay}`;
+    window.print();
+    document.getElementById("blockFilter").value = b; document.getElementById("tehsilFilter").value = t; document.getElementById("statusFilter").value = s; document.getElementById("pvtgFilter").value = p; document.getElementById("searchInput").value = q;
+  } else {
+    renderTable(); document.getElementById("printMetaInfo").textContent = `रोल: ${ROLE_CONFIG[activeRole].label} | दिनांक: ${new Date().toLocaleString("hi-IN")} | फिल्टर रिपोर्ट`;
+    window.print();
+  }
+  document.getElementById("pageSize").value = prevPageSize; currentPage = prevPage; renderTable();
+}
+
+function exportExcel() {
+  const rows = getExportRows();
+  const headers = [
+    "S.No.", "Block", "Local Body Code", "Gram Panchayat & Equivalent", "TEHSIL",
+    "PVTG GRAM PANCHAYAT YES/NO", "AGREEMENT STATUS", "AGREEMENT PDF", "ATAL PANCHAYAT",
+    "SEWA SETU KENDRA SANCHALAK NAME", "SEWA SETU ID", "CSC ID", "MOBILE NUMBER", "EMAIL ID",
+    "SECURITY DEPOSIT", "BANK UTR NO", "SD DEPOSIT DATE", "SD DEPOSIT TIME", "MODE",
+    "KENDRA LOCATION", "LAT", "LONG"
+  ];
+  if (activeRole === "admin") headers.push("ENTRY BY");
+  const dataMatrix = [headers];
+  for (const r of rows) {
+    const line = [r.sno, r.block, r.code, r.gp, r.tehsil, r.pvtg, r.agreementStatus, r.agreementPdf, r.atalPanchayat, r.operator, r.sewaSetuId, r.cscId, r.mobile, r.email, r.securityDeposit, r.bankUtrNo, r.sdDepositDate, r.sdDepositTime, r.depositMode, r.location, r.lat, r.long];
+    if (activeRole === "admin") line.push(r.entryBy);
+    dataMatrix.push(line);
+  }
+  const ts = new Date().toISOString().slice(0, 10);
+  if (typeof XLSX !== "undefined") {
+    const wb = XLSX.utils.book_new(), ws = XLSX.utils.aoa_to_sheet(dataMatrix);
+    ws["!cols"] = [{ wch: 7 }, { wch: 12 }, { wch: 15 }, { wch: 24 }, { wch: 18 }, { wch: 22 }, { wch: 18 }, { wch: 24 }, { wch: 16 }, { wch: 28 }, { wch: 15 }, { wch: 16 }, { wch: 14 }, { wch: 24 }, { wch: 16 }, { wch: 20 }, { wch: 14 }, { wch: 14 }, { wch: 12 }, { wch: 26 }, { wch: 13 }, { wch: 13 }, { wch: 16 }];
+    XLSX.utils.book_append_sheet(wb, ws, "GP NAME");
+    XLSX.writeFile(wb, `GP_SewaSetu_Report_${activeRole}_${ts}.xlsx`);
+    showToast("Excel (.xlsx) फाइल डाउनलोड हो गई");
+  } else {
+    let tableHtml = `<html xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="UTF-8"></head><body><table border="1">`;
+    dataMatrix.forEach((row, idx) => { tableHtml += "<tr>" + row.map(c => idx === 0 ? `<th>${esc(String(c))}</th>` : `<td>${esc(String(c))}</td>`).join("") + "</tr>"; });
+    tableHtml += "</table></body></html>";
+    const blob = new Blob([tableHtml], { type: "application/vnd.ms-excel" }), a = document.createElement("a");
+    a.href = URL.createObjectURL(blob); a.download = `GP_SewaSetu_Report_${activeRole}_${ts}.xls`; a.click();
+    showToast("ऑफलाइन Excel (.xls) फाइल डाउनलोड हो गई");
+  }
+}
+
+function exportPDF() {
+  const rows = getExportRows();
+  if (window.jspdf && window.jspdf.jsPDF) {
+    const { jsPDF } = window.jspdf, doc = new jsPDF({ orientation: "landscape", unit: "pt", format: "a4" });
+    doc.setFontSize(12); doc.text("Gram Panchayat & Sewa Setu Kendra Report (Kabirdham)", 20, 24);
+    doc.setFontSize(7.5); doc.text(`Role: ${ROLE_CONFIG[activeRole].label} | Generated: ${new Date().toLocaleString("en-IN")} | Total Rows: ${rows.length}`, 20, 36);
+    const head = [["S.No", "Block", "LGD", "Gram Panchayat", "Tehsil", "PVTG", "Agrmt", "PDF", "Atal", "Sanchalak", "SS ID", "CSC ID", "Mobile", "Email", "SD", "UTR NO", "SD Date", "Time", "Mode", "Location", "LAT", "LONG"]];
+    const body = rows.map(r => [r.sno, r.block, r.code, r.gp, r.tehsil, r.pvtg, r.agreementStatus, r.agreementPdfShort, r.atalPanchayat, r.operator, r.sewaSetuId, r.cscId, r.mobile, r.email, r.securityDeposit, r.bankUtrNo, r.sdDepositDate, r.sdDepositTime, r.depositMode, r.location, r.lat, r.long]);
+    doc.autoTable({
+      head, body, startY: 42,
+      styles: { fontSize: 4.1, cellPadding: 1.2, overflow: "linebreak" },
+      headStyles: { fillColor: [30, 41, 59], textColor: 255, fontStyle: "bold" },
+      alternateRowStyles: { fillColor: [248, 250, 252] },
+      margin: { left: 10, right: 10, top: 22, bottom: 18 },
+      didDrawPage: (data) => { doc.setFontSize(7); doc.text(`Page ${data.pageNumber} of ${doc.internal.getNumberOfPages()}`, doc.internal.pageSize.getWidth() - 70, doc.internal.pageSize.getHeight() - 8); }
+    });
+    doc.save(`GP_SewaSetu_Report_${activeRole}_${new Date().toISOString().slice(0, 10)}.pdf`);
+    showToast("PDF फाइल डाउनलोड हो गई");
+  } else { alert("PDF लाइब्रेरी लोड नहीं हुई। प्रिंट बॉक्स में 'Save as PDF' चुनें।"); printTable(); }
+}
+
+function closeModal(id) { closeComboPopover(); document.getElementById(id).classList.remove("open"); }
+function showToast(msg) { const t = document.getElementById("toast"); t.textContent = msg; t.style.display = "block"; clearTimeout(t._timer); t._timer = setTimeout(() => { t.style.display = "none"; }, 3200); }
+function esc(str) { return String(str ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;"); }
+function escAttr(str) { return String(str ?? "").replace(/\\/g, "\\\\").replace(/'/g, "\\'").replace(/"/g, "&quot;"); }
+</script>
+</body>
+</html>
