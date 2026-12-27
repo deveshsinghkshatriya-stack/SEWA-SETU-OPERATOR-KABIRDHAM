@@ -121,6 +121,7 @@
     .close-btn { background: #e2e8f0; color: #0f172a; padding: 5px 10px; border-radius: 6px; }
     .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
     @media (max-width: 640px) { .form-grid { grid-template-columns: 1fr; } }
+    .modal-footer-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--border); }
     .snapshot-list { max-height: 270px; overflow-y: auto; border: 1px solid var(--border); border-radius: 8px; }
     .snapshot-item { display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; border-bottom: 1px solid #e2e8f0; font-size: 12.5px; gap: 8px; }
     .snapshot-item:last-child { border-bottom: none; }
@@ -154,46 +155,27 @@
   </style>
 </head>
 <body>
-
   <datalist id="blockDatalist"></datalist>
   <input type="file" id="sharedPdfUploadInput" accept="application/pdf,.pdf" style="display:none;" onchange="handleSharedPdfSelected(this)" />
-
   <div class="combo-popover no-print" id="comboPopover">
     <div class="combo-pop-head"><span id="comboTitle">लिस्ट चुनें</span><button class="btn-mini" style="padding:2px 6px;" onclick="closeComboPopover()">✖</button></div>
     <div class="combo-pop-search"><input type="text" id="comboSearchInput" placeholder="🔍 सर्च करें या पेस्ट करें..." oninput="forceUpperCase(this); renderComboItems()" /></div>
     <div class="combo-pop-list" id="comboItemsList"></div>
-    <div class="combo-pop-add">
-      <input type="text" id="comboAddInput" placeholder="नया जोड़ें (Add New)..." oninput="forceUpperCase(this)" onkeydown="if(event.key==='Enter'){event.preventDefault(); addItemFromPopover();}" />
-      <button class="btn-primary" style="padding:5px 9px; font-size:11.5px;" onclick="addItemFromPopover()">➕ Add</button>
-    </div>
+    <div class="combo-pop-add"><input type="text" id="comboAddInput" placeholder="नया जोड़ें (Add New)..." oninput="forceUpperCase(this)" onkeydown="if(event.key==='Enter'){event.preventDefault(); addItemFromPopover();}" /><button class="btn-primary" style="padding:5px 9px; font-size:11.5px;" onclick="addItemFromPopover()">➕ Add</button></div>
   </div>
 
   <header class="topbar role-op1 no-print" id="topbar">
-    <div class="brand">
-      <h1>ग्राम पंचायत एवं सेवा सेतु केंद्र लाइव डेटा एंट्री पोर्टल (Kabirdham)</h1>
-      <p id="roleSubtitle">मोड: Operator 1 — लाइव सिंक + सेवा सेतु ID ऑटो-फिल + एग्रीमेंट PDF</p>
-    </div>
+    <div class="brand"><h1>ग्राम पंचायत एवं सेवा सेतु केंद्र लाइव डेटा एंट्री पोर्टल (Kabirdham)</h1><p id="roleSubtitle">मोड: Operator 1 — लाइव सिंक + सेवा सेतु ID ऑटो-फिल + एग्रीमेंट PDF</p></div>
     <div class="role-panel">
       <label for="activeRole">यूज़र / रोल चुनें:</label>
-      <select id="activeRole" onchange="handleRoleSelectChange(this.value)">
-        <option value="op1">Operator 1 (डेटा एंट्री 1)</option>
-        <option value="op2">Operator 2 (डेटा एंट्री 2)</option>
-        <option value="admin">🔒 Admin (मेन मास्टर - मर्ज व सेटअप)</option>
-      </select>
+      <select id="activeRole" onchange="handleRoleSelectChange(this.value)"><option value="op1">Operator 1 (डेटा एंट्री 1)</option><option value="op2">Operator 2 (डेटा एंट्री 2)</option><option value="admin">🔒 Admin (मेन मास्टर - मर्ज व सेटअप)</option></select>
       <input type="text" id="operatorDisplayName" class="upper-input" placeholder="ऑपरेटर का नाम लिखें" style="width:165px;" oninput="forceUpperCase(this)" onchange="saveProfileMeta()" />
     </div>
   </header>
 
   <div class="container">
-    <div class="print-only-header">
-      <h2 style="margin:0;">ग्राम पंचायत वार सेवा सेतु केंद्र एवं संचालक विवरण रिपोर्ट</h2>
-      <div id="printMetaInfo" style="font-size:11px; margin-top:4px;"></div>
-    </div>
-
-    <div class="info-banner no-print" id="workflowBanner">
-      <strong>स्मार्ट ऑटो-फिल व नियम निर्देश:</strong>
-      <span id="workflowText">आप अभी <b>Operator 1</b> मोड में हैं। <b style="color:#b91c1c;">नियम: जिन पंक्तियों में कोई एंट्री नहीं है वे लाल (Red) दिखेंगी</b> और डेटा भरते ही हरी (Green) हो जाएँगी। <b>SD DEPOSIT DATE</b> का फॉर्मेट <b>DD/MM/YYYY</b> रखें। हर ऑपरेटर का <b>एग्रीमेंट PDF</b> सीधे टेबल से अपलोड करें व <b>📥 ऑपरेटर PDFs (.zip)</b> से डाउनलोड करें।</span>
-    </div>
+    <div class="print-only-header"><h2 style="margin:0;">ग्राम पंचायत वार सेवा सेतु केंद्र एवं संचालक विवरण रिपोर्ट</h2><div id="printMetaInfo" style="font-size:11px; margin-top:4px;"></div></div>
+    <div class="info-banner no-print" id="workflowBanner"><strong>स्मार्ट ऑटो-फिल व नियम निर्देश:</strong> <span id="workflowText">आप अभी <b>Operator 1</b> मोड में हैं। <b style="color:#b91c1c;">नियम: जिन पंक्तियों में कोई एंट्री नहीं है वे लाल (Red) दिखेंगी</b> और डेटा भरते ही हरी (Green) हो जाएँगी। <b>SD DEPOSIT DATE</b> का फॉर्मेट <b>DD/MM/YYYY</b> रखें। हर ऑपरेटर का <b>एग्रीमेंट PDF</b> अपलोड करें व <b>📥 ऑपरेटर PDFs (.zip)</b> से डाउनलोड करें।</span></div>
 
     <div class="stats-grid no-print">
       <div class="stat-box"><div class="stat-title">कुल ग्राम पंचायत</div><div class="stat-val" id="statTotal">471</div><div class="stat-sub" id="statTotalRows">कुल पंक्तियाँ: 471</div></div>
@@ -223,7 +205,6 @@
           <button class="btn-dark" onclick="printTable()">🖨️ प्रिंट करें</button>
         </div>
       </div>
-
       <div class="autobackup-bar">
         <div class="btn-group">
           <span class="status-pill" id="cloudPill"><span class="dot" id="cloudDot"></span> <span id="cloudStatus">Local Mode (Auto-Save चालू)</span></span>
@@ -243,20 +224,7 @@
         <div class="field"><label>खोजें (पंचायत / तहसील / कोड / संचालक / ID / UTR / मोबाइल / ईमेल)</label><input type="text" id="searchInput" placeholder="नाम, तहसील, ID, UTR या कोड खोजें..." oninput="resetPageAndRender()" /></div>
         <div class="field"><label>ब्लॉक (Block)</label><select id="blockFilter" onchange="resetPageAndRender()"></select></div>
         <div class="field"><label>तहसील (Tehsil)</label><select id="tehsilFilter" onchange="resetPageAndRender()"><option value="ALL">सभी तहसील</option></select></div>
-        <div class="field">
-          <label>एंट्री / PDF स्टेटस</label>
-          <select id="statusFilter" onchange="resetPageAndRender()">
-            <option value="ALL">सभी पंक्तियाँ</option>
-            <option value="FILLED">केवल भरी हुई (Green)</option>
-            <option value="PENDING">केवल खाली (Red / Pending)</option>
-            <option value="PDF_UPLOADED">केवल एग्रीमेंट PDF अपलोड वाले</option>
-            <option value="PDF_PENDING">केवल एग्रीमेंट PDF बाकी वाले</option>
-            <option value="MULTI">केवल मल्टी-केंद्र पंचायतें (1 से अधिक)</option>
-            <option value="op1">Operator 1 द्वारा भरी</option>
-            <option value="op2">Operator 2 द्वारा भरी</option>
-            <option value="admin">Admin द्वारा भरी</option>
-          </select>
-        </div>
+        <div class="field"><label>एंट्री / PDF स्टेटस</label><select id="statusFilter" onchange="resetPageAndRender()"><option value="ALL">सभी पंक्तियाँ</option><option value="FILLED">केवल भरी हुई (Green)</option><option value="PENDING">केवल खाली (Red / Pending)</option><option value="PDF_UPLOADED">केवल एग्रीमेंट PDF अपलोड वाले</option><option value="PDF_PENDING">केवल एग्रीमेंट PDF बाकी वाले</option><option value="MULTI">केवल मल्टी-केंद्र पंचायतें (1 से अधिक)</option><option value="op1">Operator 1 द्वारा भरी</option><option value="op2">Operator 2 द्वारा भरी</option><option value="admin">Admin द्वारा भरी</option></select></div>
         <div class="field"><label>PVTG स्टेटस</label><select id="pvtgFilter" onchange="resetPageAndRender()"><option value="ALL">सभी</option><option value="YES">YES</option><option value="NO">NO</option></select></div>
         <div class="field"><label>प्रिंट / एक्सपोर्ट / PDF स्कोप</label><select id="exportScope"><option value="ALL">सभी पंचायतें + अतिरिक्त केंद्र</option><option value="FILTERED">केवल फिल्टर की हुई पंक्तियाँ</option></select></div>
         <div class="field"><label>पेज पर पंक्तियाँ</label><select id="pageSize" onchange="resetPageAndRender()"><option value="50">50 पंक्तियाँ</option><option value="100" selected>100 पंक्तियाँ</option><option value="200">200 पंक्तियाँ</option><option value="9999">सभी दिखाएं (All)</option></select></div>
@@ -268,42 +236,13 @@
         <table id="gpTable">
           <thead>
             <tr>
-              <th style="width:46px;">S.No.</th>
-              <th style="width:74px;">Block</th>
-              <th style="width:72px;">LGD Code</th>
-              <th style="width:138px;">Gram Panchayat</th>
-              <th style="width:148px;">TEHSIL</th>
-              <th style="width:76px;">PVTG</th>
-              <th style="width:105px;">AGREEMENT STATUS</th>
-              <th style="width:162px;">AGREEMENT PDF</th>
-              <th style="width:105px;">ATAL PANCHAYAT</th>
-              <th style="width:200px;">SEWA SETU KENDRA SANCHALAK NAME</th>
-              <th style="width:124px;">SEWA SETU ID</th>
-              <th style="width:138px;">CSC ID</th>
-              <th style="width:118px;">MOBILE NO.</th>
-              <th style="width:185px;">EMAIL ID</th>
-              <th style="width:105px;">SECURITY DEPOSIT</th>
-              <th style="width:155px;">BANK UTR NO</th>
-              <th style="width:130px;">SD DEPOSIT DATE</th>
-              <th style="width:115px;">SD DEPOSIT TIME</th>
-              <th style="width:108px;">MODE</th>
-              <th style="width:185px;">KENDRA LOCATION</th>
-              <th style="width:90px;">LAT</th>
-              <th style="width:90px;">LONG</th>
-              <th class="meta-col no-print" style="width:62px;">By</th>
-              <th class="action-col no-print" style="width:112px;">Add / Form</th>
+              <th style="width:46px;">S.No.</th><th style="width:74px;">Block</th><th style="width:72px;">LGD Code</th><th style="width:138px;">Gram Panchayat</th><th style="width:148px;">TEHSIL</th><th style="width:76px;">PVTG</th><th style="width:105px;">AGREEMENT STATUS</th><th style="width:162px;">AGREEMENT PDF</th><th style="width:105px;">ATAL PANCHAYAT</th><th style="width:200px;">SEWA SETU KENDRA SANCHALAK NAME</th><th style="width:124px;">SEWA SETU ID</th><th style="width:138px;">CSC ID</th><th style="width:118px;">MOBILE NO.</th><th style="width:185px;">EMAIL ID</th><th style="width:105px;">SECURITY DEPOSIT</th><th style="width:155px;">BANK UTR NO</th><th style="width:130px;">SD DEPOSIT DATE</th><th style="width:115px;">SD DEPOSIT TIME</th><th style="width:108px;">MODE</th><th style="width:185px;">KENDRA LOCATION</th><th style="width:90px;">LAT</th><th style="width:90px;">LONG</th><th class="meta-col no-print" style="width:62px;">By</th><th class="action-col no-print" style="width:112px;">Add / Form</th>
             </tr>
           </thead>
           <tbody id="tableBody"></tbody>
         </table>
       </div>
-      <div class="pagination no-print">
-        <div id="pageInfo" style="font-size:13px; color:#475569; font-weight:600;"></div>
-        <div class="btn-group">
-          <button class="btn-outline" onclick="changePage(-1)">⬅️ पिछला पेज</button>
-          <button class="btn-outline" onclick="changePage(1)">अगला पेज ➡️</button>
-        </div>
-      </div>
+      <div class="pagination no-print"><div id="pageInfo" style="font-size:13px; color:#475569; font-weight:600;"></div><div class="btn-group"><button class="btn-outline" onclick="changePage(-1)">⬅️ पिछला पेज</button><button class="btn-outline" onclick="changePage(1)">अगला पेज ➡️</button></div></div>
     </div>
   </div>
 
@@ -325,11 +264,7 @@
       <div class="modal-header"><h2>☁️ Google Sheet लाइव सिंक सेटअप</h2><button class="close-btn" onclick="closeModal('cloudSetupModal')">✖ बंद करें</button></div>
       <div class="info-banner">अपनी Google Apps Script का Web App URL को <code>index.html</code> में ऊपर <code>DEFAULT_CLOUD_URL</code> में पेस्ट करें।</div>
       <div class="field" style="margin-bottom:12px;"><label>Google Apps Script Web App URL:</label><input type="text" id="cloudUrlInput" placeholder="https://script.google.com/macros/s/....../exec" /></div>
-      <div class="btn-group" style="margin-bottom:12px;">
-        <button class="btn-primary" onclick="saveAndTestCloudUrl()">💾 URL सेव व टेस्ट करें</button>
-        <button class="btn-success" onclick="pushAllToCloudNow()">⬆️ पूरा डेटा Google Sheet पर भेजें</button>
-        <button class="btn-purple" onclick="pullFromCloud(true)">⬇️ Google Sheet से डेटा लाएं</button>
-      </div>
+      <div class="btn-group" style="margin-bottom:12px;"><button class="btn-primary" onclick="saveAndTestCloudUrl()">💾 URL सेव व टेस्ट करें</button><button class="btn-success" onclick="pushAllToCloudNow()">⬆️ पूरा डेटा Google Sheet पर भेजें</button><button class="btn-purple" onclick="pullFromCloud(true)">⬇️ Google Sheet से डेटा लाएं</button></div>
       <div id="cloudTestResult" style="font-size:12.5px; color:#0f172a;"></div>
     </div>
   </div>
@@ -339,10 +274,7 @@
     <div class="modal">
       <div class="modal-header">
         <h2 id="formModalTitle">ग्राम पंचायत फॉर्म एंट्री</h2>
-        <div class="btn-group">
-          <button class="btn-outline admin-only-el" id="btnEditGpInModal" style="padding:5px 9px; font-size:12px;" onclick="editGpFromFormModal()">✏️ GP / Block / Code बदलें</button>
-          <button class="close-btn" onclick="closeModal('formModal')">✖ बंद करें</button>
-        </div>
+        <div class="btn-group"><button class="btn-outline admin-only-el" id="btnEditGpInModal" style="padding:5px 9px; font-size:12px;" onclick="editGpFromFormModal()">✏️ GP / Block / Code बदलें</button><button class="close-btn" onclick="closeModal('formModal')">✖ बंद करें</button></div>
       </div>
       <div id="formModalMeta" style="font-size:12px; color:#475569; margin-bottom:12px;"></div>
       <div class="form-grid">
@@ -365,9 +297,17 @@
         <div class="field"><label>LONG (Longitude)</label><input type="text" id="m_long" class="upper-input" inputmode="decimal" oninput="forceUpperCase(this)" placeholder="जैसे: 81.234567" /></div>
         <div class="field" style="grid-column: 1 / -1;"><label>AGREEMENT PDF (ऑपरेटर एग्रीमेंट पीडीएफ)</label><div id="m_pdfBox" style="border:1px dashed #94a3b8; border-radius:6px; padding:7px 9px; background:#f8fafc;"></div></div>
       </div>
-      <div class="btn-group" style="margin-top:16px; justify-content:space-between;">
-        <div class="btn-group"><button class="btn-outline" onclick="saveModalAndNext(-1)">⬅️ पिछली पंक्ति</button><button class="btn-amber" onclick="saveModalAndAddOperator()">➕ इसी GP में नया केंद्र जोड़ें</button></div>
-        <div class="btn-group"><button class="btn-success" onclick="saveModalForm(true)">✅ सेव करें</button><button class="btn-primary" onclick="saveModalAndNext(1)">सेव व अगली ➡️</button></div>
+      <div class="modal-footer-bar">
+        <div class="btn-group">
+          <button type="button" class="btn-outline" onclick="saveModalAndNext(-1)">⬅️ पिछली पंक्ति</button>
+          <button type="button" class="btn-amber" onclick="saveModalAndAddOperator()">➕ इसी GP में नया केंद्र जोड़ें</button>
+        </div>
+        <div class="btn-group">
+          <button type="button" class="btn-teal" onclick="exportSingleModalExcel()">📊 इस पंक्ति का Excel</button>
+          <button type="button" class="btn-danger" onclick="exportSingleModalPDF()">📄 इस पंक्ति का PDF</button>
+          <button type="button" class="btn-success" onclick="saveModalForm(true)">✅ सेव करें</button>
+          <button type="button" class="btn-primary" onclick="saveModalAndNext(1)">सेव व अगली ➡️</button>
+        </div>
       </div>
     </div>
   </div>
@@ -386,10 +326,7 @@
         </div>
         <div class="btn-group" style="margin-top:9px;"><button class="btn-primary" id="gmSaveBtn" onclick="saveGpMasterItem()">➕ पंचायत जोड़ें</button><button class="btn-outline" id="gmCancelEditBtn" style="display:none;" onclick="resetGpManagerForm()">✖ एडिट रद्द करें</button></div>
       </div>
-      <div class="sub-box">
-        <h4>✏️ पूरे Block का नाम बदलें (Rename Block)</h4>
-        <div class="btn-group"><select id="gm_oldBlock" style="padding:6px 9px; border:1px solid #cbd5e1; border-radius:6px;"></select><span>➡️</span><input type="text" id="gm_newBlock" placeholder="नया Block नाम लिखें" style="padding:6px 9px; border:1px solid #cbd5e1; border-radius:6px; flex:1;" /><button class="btn-amber" onclick="renameWholeBlock()">✏️ Block Rename करें</button></div>
-      </div>
+      <div class="sub-box"><h4>✏️ पूरे Block का नाम बदलें</h4><div class="btn-group"><select id="gm_oldBlock" style="padding:6px 9px; border:1px solid #cbd5e1; border-radius:6px;"></select><span>➡️</span><input type="text" id="gm_newBlock" placeholder="नया Block नाम लिखें" style="padding:6px 9px; border:1px solid #cbd5e1; border-radius:6px; flex:1;" /><button class="btn-amber" onclick="renameWholeBlock()">✏️ Rename</button></div></div>
       <div class="btn-group" style="margin-bottom:8px;"><input type="text" id="gmSearch" placeholder="🔍 Block, LGD Code या Gram Panchayat खोजें..." style="flex:1; padding:6px 9px; border:1px solid #cbd5e1; border-radius:6px;" oninput="renderGpManagerList()" /><select id="gmBlockFilter" style="padding:6px 9px; border:1px solid #cbd5e1; border-radius:6px;" onchange="renderGpManagerList()"></select></div>
       <div class="snapshot-list" id="gpManagerList"></div>
       <div class="btn-group" style="margin-top:12px; justify-content:space-between;"><button class="btn-outline" style="color:#b91c1c; border-color:#fca5a5;" onclick="resetDefaultGps()">↺ डिफ़ॉल्ट 471 पंचायतें वापस लाएं</button><button class="btn-dark" onclick="closeModal('gpManagerModal')">बंद करें</button></div>
@@ -400,14 +337,8 @@
   <div class="modal-backdrop no-print" id="excelImportModal">
     <div class="modal">
       <div class="modal-header"><h2>📥 Excel Import (.xlsx / .xls / .csv) व Format Download</h2><button class="close-btn" onclick="closeModal('excelImportModal')">✖ बंद करें</button></div>
-      <div class="info-banner">
-        <strong>समर्थित Excel फॉर्मेट (SD DEPOSIT DATE: <code>DD/MM/YYYY</code>):</strong><br>
-        • कॉलम: <b><code>S.No.</code> | <code>Block</code> | <code>Local Body Code</code> | <code>Gram Panchayat & Equivalent</code> | <code>TEHSIL</code> | <code>PVTG GRAM PANCHAYAT YES/NO</code> | <code>AGREEMENT STATUS</code> | <code>ATAL PANCHAYAT</code> | <code>SEWA SETU KENDRA SANCHALAK NAME</code> | <code>SEWA SETU ID</code> | <code>CSC ID</code> | <code>MOBILE NUMBER</code> | <code>EMAIL ID</code> | <code>SECURITY DEPOSIT</code> | <code>BANK UTR NO</code> | <code>SD DEPOSIT DATE</code> | <code>SD DEPOSIT TIME</code> | <code>MODE</code> | <code>KENDRA LOCATION</code> | <code>LAT</code> | <code>LONG</code></b>
-      </div>
-      <div class="sub-box" style="background:#fffbeb; border-color:#fcd34d;">
-        <h4>📄 पहले इम्पोर्ट करने योग्य Excel फॉर्मेट डाउनलोड करें:</h4>
-        <div class="btn-group"><button class="btn-amber" onclick="downloadImportFormatAllGps()">📋 पूरी 471 पंचायतों का इम्पोर्ट फॉर्मेट (.xlsx)</button><button class="btn-outline" onclick="downloadSampleExcelTemplate()">📄 सैंपल फॉर्मेट (2 पंक्तियाँ)</button></div>
-      </div>
+      <div class="info-banner"><strong>समर्थित Excel फॉर्मेट (SD DEPOSIT DATE: <code>DD/MM/YYYY</code>):</strong><br>• कॉलम: <b><code>S.No.</code> | <code>Block</code> | <code>Local Body Code</code> | <code>Gram Panchayat & Equivalent</code> | <code>TEHSIL</code> | <code>PVTG GRAM PANCHAYAT YES/NO</code> | <code>AGREEMENT STATUS</code> | <code>ATAL PANCHAYAT</code> | <code>SEWA SETU KENDRA SANCHALAK NAME</code> | <code>SEWA SETU ID</code> | <code>CSC ID</code> | <code>MOBILE NUMBER</code> | <code>EMAIL ID</code> | <code>SECURITY DEPOSIT</code> | <code>BANK UTR NO</code> | <code>SD DEPOSIT DATE</code> | <code>SD DEPOSIT TIME</code> | <code>MODE</code> | <code>KENDRA LOCATION</code> | <code>LAT</code> | <code>LONG</code></b></div>
+      <div class="sub-box" style="background:#fffbeb; border-color:#fcd34d;"><h4>📄 पहले इम्पोर्ट करने योग्य Excel फॉर्मेट डाउनलोड करें:</h4><div class="btn-group"><button class="btn-amber" onclick="downloadImportFormatAllGps()">📋 पूरी 471 पंचायतों का इम्पोर्ट फॉर्मेट (.xlsx)</button><button class="btn-outline" onclick="downloadSampleExcelTemplate()">📄 सैंपल फॉर्मेट (2 पंक्तियाँ)</button></div></div>
       <div class="field" style="margin-bottom:10px;"><label>1. भरी हुई Excel / CSV फाइल चुनें:</label><input type="file" id="excelImportFile" accept=".xlsx,.xls,.csv" /></div>
       <div class="field" style="margin-bottom:12px;"><label style="display:inline-flex; align-items:center; gap:6px; cursor:pointer; color:#0f172a;"><input type="checkbox" id="excelMultiOpAdd" checked style="width:auto;" /> यदि Excel में LGD Code / Gram Panchayat हो और उस पंचायत में पहले से दूसरा केंद्र भरा हो, तो नई अतिरिक्त रो जोड़ दें</label></div>
       <div id="excelImportResult" class="ok-box"></div>
@@ -418,29 +349,29 @@
   <!-- Dropdown & Sewa Setu Master List Manager Modal -->
   <div class="modal-backdrop no-print" id="listManagerModal">
     <div class="modal">
-      <div class="modal-header"><h2>📋 ड्रॉपडाउन लिस्ट मैनेजर (Excel Import / Add / Rename / Delete)</h2><button class="close-btn" onclick="closeModal('listManagerModal')">✖ बंद करें</button></div>
+      <div class="modal-header"><h2>📋 ड्रॉपडाउन लिस्ट मैनेजर</h2><button class="close-btn" onclick="closeModal('listManagerModal')">✖ बंद करें</button></div>
       <div class="tab-bar">
-        <button class="tab-btn active" id="tab_sewaSetuId" onclick="switchManagerTab('sewaSetuId')">Sewa Setu ID (ऑटो-फिल मास्टर)</button>
-        <button class="tab-btn" id="tab_operator" onclick="switchManagerTab('operator')">संचालक का नाम</button>
+        <button class="tab-btn active" id="tab_sewaSetuId" onclick="switchManagerTab('sewaSetuId')">Sewa Setu ID</button>
+        <button class="tab-btn" id="tab_operator" onclick="switchManagerTab('operator')">संचालक नाम</button>
         <button class="tab-btn" id="tab_cscId" onclick="switchManagerTab('cscId')">CSC ID</button>
         <button class="tab-btn" id="tab_mobile" onclick="switchManagerTab('mobile')">Mobile No.</button>
         <button class="tab-btn" id="tab_location" onclick="switchManagerTab('location')">Kendra Location</button>
       </div>
       <div class="sub-box" style="background:#f0fdf4; border-color:#86efac;">
         <h4>📊 Excel से ड्रॉपडाउन लिस्ट इम्पोर्ट / एक्सपोर्ट करें</h4>
-        <div class="btn-group" style="margin-bottom:6px;"><input type="file" id="mgrExcelFile" accept=".xlsx,.xls,.csv" style="flex:1; background:#fff; padding:5px; border:1px solid #cbd5e1; border-radius:6px;" /><button class="btn-teal" onclick="importManagerExcel()">📥 Excel Import करें</button><button class="btn-success" onclick="exportSewaSetuMasterExcel()">📤 Excel निकालें</button></div>
-        <label style="display:inline-flex; align-items:center; gap:5px; font-size:12px; cursor:pointer; color:#0f172a;"><input type="checkbox" id="mgrSkipExistingSewaSetu" checked /> पहले से मौजूद Sewa Setu ID का डेटा न बदलें (Duplicate Skip करें)</label>
+        <div class="btn-group" style="margin-bottom:6px;"><input type="file" id="mgrExcelFile" accept=".xlsx,.xls,.csv" style="flex:1; background:#fff; padding:5px; border:1px solid #cbd5e1; border-radius:6px;" /><button class="btn-teal" onclick="importManagerExcel()">📥 Excel Import</button><button class="btn-success" onclick="exportSewaSetuMasterExcel()">📤 Excel Export</button></div>
+        <label style="display:inline-flex; align-items:center; gap:5px; font-size:12px; cursor:pointer;"><input type="checkbox" id="mgrSkipExistingSewaSetu" checked /> पहले से मौजूद Sewa Setu ID का डेटा न बदलें (Duplicate Skip करें)</label>
         <div id="mgrExcelResult" class="ok-box"></div>
       </div>
       <div class="sub-box" id="sewaSetuMasterBox">
         <h4 id="smBoxTitle">➕ नया Sewa Setu ID व संचालक विवरण जोड़ें</h4>
         <div class="filters" style="grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));">
           <div class="field"><label>SEWA SETU ID *</label><input type="text" id="sm_sewaSetuId" class="upper-input" oninput="forceUpperCase(this)" placeholder="जैसे: SS1024" /></div>
-          <div class="field"><label>SANCHALAK NAME</label><input type="text" id="sm_operator" class="upper-input" oninput="forceUpperCase(this)" placeholder="संचालक का पूरा नाम" /></div>
+          <div class="field"><label>SANCHALAK NAME</label><input type="text" id="sm_operator" class="upper-input" oninput="forceUpperCase(this)" placeholder="पूरा नाम" /></div>
           <div class="field"><label>CSC ID</label><input type="text" id="sm_cscId" class="upper-input" oninput="forceUpperCase(this)" placeholder="CSC ID" /></div>
           <div class="field"><label>MOBILE NUMBER</label><input type="text" id="sm_mobile" class="upper-input" maxlength="10" oninput="forceUpperCase(this)" placeholder="10 अंक" /></div>
           <div class="field"><label>EMAIL ID</label><input type="email" id="sm_email" class="lower-input" oninput="this.value=this.value.toLowerCase()" placeholder="example@gmail.com" /></div>
-          <div class="field"><label>KENDRA LOCATION</label><input type="text" id="sm_location" class="upper-input" oninput="forceUpperCase(this)" placeholder="केंद्र का पता" /></div>
+          <div class="field"><label>KENDRA LOCATION</label><input type="text" id="sm_location" class="upper-input" oninput="forceUpperCase(this)" placeholder="पता" /></div>
           <div class="field"><label>LAT</label><input type="text" id="sm_lat" class="upper-input" inputmode="decimal" oninput="forceUpperCase(this)" placeholder="22.012345" /></div>
           <div class="field"><label>LONG</label><input type="text" id="sm_long" class="upper-input" inputmode="decimal" oninput="forceUpperCase(this)" placeholder="81.234567" /></div>
         </div>
@@ -455,7 +386,7 @@
   <!-- Restore / Merge Backup Modal -->
   <div class="modal-backdrop no-print" id="restoreModal">
     <div class="modal">
-      <div class="modal-header"><h2>📥 बैकअप रिस्टोर एवं मर्ज (Restore / Merge)</h2><button class="close-btn" onclick="closeModal('restoreModal')">✖ बंद करें</button></div>
+      <div class="modal-header"><h2>📥 बैकअप रिस्टोर एवं मर्ज</h2><button class="close-btn" onclick="closeModal('restoreModal')">✖ बंद करें</button></div>
       <div class="info-banner"><strong>Smart Merge:</strong> आप एक साथ 1 या 2 `.json` बैकअप फाइलें यहाँ जोड़ सकते हैं।</div>
       <div class="field" style="margin-bottom:12px;"><label>1. बैकअप फाइलें चुनें:</label><input type="file" id="restoreFilesInput" accept=".json" multiple /></div>
       <div class="field" style="margin-bottom:14px;"><label>2. रिस्टोर का तरीका चुनें:</label><select id="restoreMode"><option value="merge">Smart Merge (डेटा जोड़ें)</option><option value="replace">Full Replace (वर्तमान डेटा बदलें)</option></select></div>
@@ -466,19 +397,14 @@
 
   <!-- Snapshots Modal -->
   <div class="modal-backdrop no-print" id="snapshotModal">
-    <div class="modal">
-      <div class="modal-header"><h2>🕒 ऑटो-बैकअप हिस्ट्री (Browser Snapshots)</h2><button class="close-btn" onclick="closeModal('snapshotModal')">✖ बंद करें</button></div>
-      <div class="snapshot-list" id="snapshotList"></div>
-    </div>
+    <div class="modal"><div class="modal-header"><h2>🕒 ऑटो-बैकअप हिस्ट्री</h2><button class="close-btn" onclick="closeModal('snapshotModal')">✖ बंद करें</button></div><div class="snapshot-list" id="snapshotList"></div></div>
   </div>
 
   <div class="toast" id="toast"></div>
 
 <script>
-const DEFAULT_CLOUD_URL = "";
-const ADMIN_PASSCODE = "758733";
+const DEFAULT_CLOUD_URL = "", ADMIN_PASSCODE = "758733";
 const TEHSIL_LIST = ["KAWARDHA", "BODLA", "PANDARIYA", "SAHASPUR LOHARA", "PIPARIYA", "RENGAKHAR KALA", "KUNDA", "KUKDUR"];
-
 const BLOCK_GPS_RAW = {
   Kawardha: "263972,Amalidih|126515,Badradih|126516,Baharmuda|126517,Bamhani|126518,Bandaura|126519,Bano|263988,Bano Da|126520,Barbaspur|126521,Bardi|263984,Barduli|265332,Barpelatola|126522,Baturakhachar|126523,Bhagutola|126524,Bhedli|295692,Bijai|126525,Biptara|126526,Biranpur|126527,Birkona|126528,Birutola|263605,Bitkulikhurd|126529,Bodhaikunda|259858,Chachadi|126530,Chardongari|126532,Chhantajha|126533,Chhirha|263977,Dabrabhath|126534,Dashrangpur|126535,Daunjari|126536,Dehri|126537,Dhamki|126538,Dhanora|126539,Dharampura|126540,Dhaurabandh|126541,Dudhiya|126542,Dullarpura|126543,Gangapur|126544,Gegda|126545,Ghirghosa|126546,Ghothia|126547,Ghughari Kala|126548,Ghughari Khurd|302441,Gopalbhawana|126549,Gudha|263968,Gyanpur|126550,Hirapur|263985,Jamuniya|126552,Jarti|126553,Jewdan Khurd|126554,Jhalmala|126555,Jhirauni|126556,Jinda|126557,Joratal|126558,Kanhabhara|126559,Kesli|126560,Khadoda Khurd|126564,Khairjhiti Kala|126561,Khairwar|126562,Khamhi|126563,Khapri|126565,Koko|126566,Kosmanda|126567,Kothar|126568,Koyalari|126569,Kritbandha|263974,Kuteli|263980,Kutkipara|263975,Laghan|126570,Lakhanpur Kala|263982,Lalpur Kala|126571,Lasatola|126572,Limo|263979,Litipur|263969,Lochan|263888,Madmada|263989,Maharatola|126573,Mainpuri|126574,Majgaon|263971,Makke|126575,Manikchauri|126576,Marka|126577,Marpa|263973,Mathani Kala|126578,Mirmitti|126579,Mohgaon|263970,Nawghata|296197,Nayapara|126580,Newari|126581,Newariguda|126582,Paliguda|126583,Paneka|126584,Patharra|126585,Pendra|126587,Ramhepur Khurd|126588,Raveli|126589,Rengakhar Khurd|126590,Sabnapur|126591,Semo|126592,Singhanpuri|263987,Singhanpuri Ma|126593,Sonbarsa|126594,Sonpuri Guda|126595,Sonpuri Rani|126596,Sukhatal|295693,Surajpura|126597,Tamrua",
   Bodla: "126417,Aamanara|264108,Achanakpur|264105,Andhrikachhar|302457,Baanki|126418,Badhdho|126419,Baghara|126420,Baghutola|126421,Bahluchunwa|126422,Bahnakhodra|126423,Baiharsari|126424,Baijalpur|126425,Bairakh|126426,Bamhani|126427,Bandha|126428,Barbaspur|295696,Barenda|126429,Barhatti|126430,Batipathara|126431,Bedarchi|264754,Benda|126432,Bhalpahri|126433,Bhareli|126434,Bhelwatola|126435,Bhira|126436,Bhonda|263991,Bhursi Pakri|126438,Boda.-3|126437,Boda 47|126440,Bokkarkhar|126441,Boldakala|126442,Boria|126444,Chandradadar|264128,Chaura Bhoramdev|126445,Chhapri|126443,Chhatta|126446,Chhuhi|126447,Chikhli|126448,Chilphi|126449,Chimra|295698,Chorbhatthi|126450,Daldali|264755,Dariya|126451,Dholbajja|264124,Dhongai Tola|263992,Durjanpur|126452,Gandaikala|126453,Gandaikhurd|264758,Ghanikhunta|126454,Ghongha|126455,Harinchhapra|302461,Jaitpuri|126456,Jamunpani|126457,Jevdankala|126458,Jhalmala|126459,Kabratola|264110,Kamadabri|126460,Kampa|126461,Kantagikala|126463,Kasmarda|126462,Katgo|126464,Khadaudakala|126465,Khadaudakhurd|126466,Khairbanakhurd|126467,Khairbankala|259915,Khamhariya|126469,Khandsara|126470,Khara|265028,Kharhatta|126471,Khariya|126472,Koyelarjhori|126473,Kukrapani|126474,Kusumghata|263993,Labda|126475,Lalpurkala|126476,Larbakki|264122,Lata|126477,Lenjakhar|126478,Loharidih|264120,Lohjhari|126479,Loop|126480,Madmada|126481,Magrwada|264107,Mahali|126482,Mahrajpur|126483,Mandlatola|126484,Manikpur|126485,Mariatola|126486,Miniminyajungle|126487,Minminiamaidan|126488,Mudghusari|295694,Mudghusari M.|264756,Mudwahi|126489,Nawagao|126490,Neurgaonkala|126491,Neurgaonkhurd|264757,Newaspur|126492,Pandariya|126493,Pandhripani|126494,Piperkhuta|126495,Pondi|126496,Prabhatola|126497,Raghupara|126498,Rahegi|126499,Rajadhar|126500,Rajanavagaon|264121,Ramhepur|126501,Regakharkala|126502,Rochan|126503,Rol|126504,Samnapur|126505,Saraipatera|126506,Sarangpurkala|126507,Sarekha|126508,Seonikhurd|264117,Shambhu Pipar|126509,Sheetalpani|264104,Shighari|126510,Silhati|264127,Singhanpuri|264753,Siwani Kala|126512,Taregaonjungle|126511,Taregaon (Maidan)|264125,Taro|126513,Titri|126514,Usarwahi",
@@ -486,15 +412,11 @@ const BLOCK_GPS_RAW = {
   "S.Lohara": "263813,Achanakpur|263807,Amgaon|126714,Babai|126715,Bachedi|263805,Badauda Khurd|126716,Badodakala|126717,Bagdai|126718,Bami|126719,Bandhatola|126720,Bandhi|126721,Bano|126722,Basinjhori|126723,Beejabairagi|263924,Bhagwata Tola|126724,Bhatkhudera|263923,Bhedra|126725,Bhimbhori|126726,Bidhara|126727,Biranpurkala|265310,Bisatola|126729,Chandaini|126730,Charbhata|126731,Chhotupara|126732,Chirbandha|126733,Daihandih|263921,Dalsatola|126734,Danighatoli|126735,Daniyakhurd|126736,Dariganwa|126737,Dhanora|126738,Dharamgarh|263928,Dhorli|126739,Dogariya|126741,Gaindpur|126742,Gangapur|263927,Gangibahra|126740,G.Khamhariya|126743,Gochhiya|126744,Gorakhpur|263929,Gorakhpur Khurd|126745,Gourjhumar|126746,Gourmati|263815,Hardi|126747,Hathlewa|126748,Jamuniya|126749,Jarhatola|126750,Kalyanpur|126751,Karesara|263922,Kejadah|302460,Khaira|263814,Khairjhiti|126752,Kholva|126753,Kohdia|126754,Koilari|126755,Kosmanda|263926,Kotrabundeli|126756,Kumhar Daniya|126757,Kunwa|126758,Kuruwa|263806,Kutkipara|126759,Lakhatola|126760,Mahratola|263809,Majgaon|126761,Mohgaon|126762,Motimpur|263808,Narodhi|126763,Navagaonkhurd|126764,Navghata|263919,Nawagan|263811,Odiyakala|263810,Patpar|126765,Pawantara|126766,Pelpaar|263812,Rajpur|126767,Rakse|126768,Ramhepur|126769,Ranjeetpur|126770,Ranvirpur|126772,Sari|126773,Semria|126774,Silhati|126776,Singarpur|126775,Singarpur J.|126777,Singhangarh|126778,Singhanpuri Go|126779,Singhanpuri (J)|265032,Singhauri|126780,Sonjhari|126781,Suktara|126782,Surajpura (H)|126783,Surajpura J|263920,Talpur|126784,Tatikasa|126785,Thathapur|302442,Tilaibhat|126786,Udiyakhurd|126787,Vicharpur|126728,Virendranagar"
 };
 const DEFAULT_GPS = [];
-for (const [blk, str] of Object.entries(BLOCK_GPS_RAW)) {
-  str.split("|").forEach((pair, idx) => { const [code, gp] = pair.split(","); DEFAULT_GPS.push([idx + 1, blk, code, gp.toUpperCase()]); });
-}
+for (const [blk, str] of Object.entries(BLOCK_GPS_RAW)) str.split("|").forEach((p, idx) => { const [c, g] = p.split(","); DEFAULT_GPS.push([idx + 1, blk, c, g.toUpperCase()]); });
 
-const SEWASETU_MASTER_PRESET = {};
-const DEFAULT_DROPDOWN_LISTS = { sewaSetuId: [], operator: [], cscId: [], mobile: [], location: [] };
+const SEWASETU_MASTER_PRESET = {}, DEFAULT_DROPDOWN_LISTS = { sewaSetuId: [], operator: [], cscId: [], mobile: [], location: [] };
 const LIST_LABELS = { sewaSetuId: "SEWA SETU ID", operator: "SEWA SETU KENDRA SANCHALAK NAME", cscId: "CSC ID", mobile: "MOBILE NO.", location: "KENDRA LOCATION" };
 const ALL_LIST_KEYS = ["sewaSetuId", "operator", "cscId", "mobile", "location"];
-
 const APP_PREFIX = "gp_sewasetu_live_v1";
 const ROLE_CONFIG = {
   op1: { label: "OPERATOR 1", cls: "role-op1", subtitle: "मोड: Operator 1 — लाइव सिंक + सेवा सेतु ID ऑटो-फिल + एग्रीमेंट PDF" },
@@ -504,16 +426,13 @@ const ROLE_CONFIG = {
 
 let activeRole = localStorage.getItem(`${APP_PREFIX}_last_role`) || "op1";
 if (activeRole === "admin" && sessionStorage.getItem(`${APP_PREFIX}_admin_unlocked`) !== "1") activeRole = "op1";
-
 let gpsList = loadGpsList(), GP_BY_CODE = {}, entries = {}, dropdownLists = loadDropdownLists(), customSewaSetuMaster = loadCustomSewaSetuMaster(), pdfMetaMap = {}, pendingPdfUploadRowKey = null;
 let currentPage = 1, changeCounter = 0, currentModalRowKey = null, autoSnapTimer = null, cloudPollTimer = null, cloudFlushTimer = null, extraSeq = 1, lastKnownConfigVersion = 0, isSyncing = false;
-let pendingRowQueue = JSON.parse(localStorage.getItem(`${APP_PREFIX}_pending_rows`) || "{}");
-let comboCtx = { field: null, mode: null, rowKey: null, inputEl: null }, managerActiveTab = "sewaSetuId", editingGpOldCode = null;
+let pendingRowQueue = JSON.parse(localStorage.getItem(`${APP_PREFIX}_pending_rows`) || "{}"), comboCtx = { field: null, mode: null, rowKey: null, inputEl: null }, managerActiveTab = "sewaSetuId", editingGpOldCode = null;
 
 function populateTehsilSelects() {
-  const tf = document.getElementById("tehsilFilter");
-  if (tf) { const prev = tf.value || "ALL"; tf.innerHTML = `<option value="ALL">सभी तहसील</option>` + TEHSIL_LIST.map(t => `<option value="${t}">${t}</option>`).join(""); tf.value = TEHSIL_LIST.includes(prev) ? prev : "ALL"; }
-  const mt = document.getElementById("m_tehsil");
+  const tf = document.getElementById("tehsilFilter"), mt = document.getElementById("m_tehsil");
+  if (tf) { const p = tf.value || "ALL"; tf.innerHTML = `<option value="ALL">सभी तहसील</option>` + TEHSIL_LIST.map(t => `<option value="${t}">${t}</option>`).join(""); tf.value = TEHSIL_LIST.includes(p) ? p : "ALL"; }
   if (mt) mt.innerHTML = `<option value="">-- चुनें --</option>` + TEHSIL_LIST.map(t => `<option value="${t}">${t}</option>`).join("");
 }
 function normalizeTehsil(val) {
@@ -524,60 +443,37 @@ function normalizeTehsil(val) {
   if (v === "S.LOHARA" || v === "S LOHARA" || v === "S. LOHARA") return "SAHASPUR LOHARA";
   return v;
 }
-function normalizeMode(val) { const v = String(val || "").trim().toUpperCase(); if (v === "ON" || v === "ONLINE") return "ONLINE"; if (v === "OFF" || v === "OFFLINE") return "OFFLINE"; return v; }
-
-/* Strict DD/MM/YYYY date helpers */
+function normalizeMode(val) { const v = String(val || "").trim().toUpperCase(); return (v === "ON" || v === "ONLINE") ? "ONLINE" : (v === "OFF" || v === "OFFLINE") ? "OFFLINE" : v; }
 function normalizeDateStr(val) {
   if (val === undefined || val === null || val === "") return "";
-  if (typeof val === "number" && val > 20000 && val < 90000) {
-    const d = new Date(Math.round((val - 25569) * 86400 * 1000));
-    if (!isNaN(d.getTime())) {
-      return `${String(d.getUTCDate()).padStart(2, "0")}/${String(d.getUTCMonth() + 1).padStart(2, "0")}/${d.getUTCFullYear()}`;
-    }
-  }
-  const s = String(val).trim();
-  const mIso = s.match(/^(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})$/);
+  if (typeof val === "number" && val > 20000 && val < 90000) { const d = new Date(Math.round((val - 25569) * 86400 * 1000)); if (!isNaN(d.getTime())) return `${String(d.getUTCDate()).padStart(2, "0")}/${String(d.getUTCMonth() + 1).padStart(2, "0")}/${d.getUTCFullYear()}`; }
+  const s = String(val).trim(), mIso = s.match(/^(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})$/);
   if (mIso) return `${mIso[3].padStart(2, "0")}/${mIso[2].padStart(2, "0")}/${mIso[1]}`;
   const mDmy = s.match(/^(\d{1,2})[\/\-\.](\d{1,2})[\/\-\.](\d{4})$/);
   if (mDmy) return `${mDmy[1].padStart(2, "0")}/${mDmy[2].padStart(2, "0")}/${mDmy[3]}`;
-  if (/^\d{8}$/.test(s)) return `${s.slice(0, 2)}/${s.slice(2, 4)}/${s.slice(4, 8)}`;
-  return s;
+  return /^\d{8}$/.test(s) ? `${s.slice(0, 2)}/${s.slice(2, 4)}/${s.slice(4, 8)}` : s;
 }
-
 function isValidDdMmYyyy(val) {
   if (!val) return true;
-  const m = String(val).trim().match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
-  if (!m) return false;
+  const m = String(val).trim().match(/^(\d{2})\/(\d{2})\/(\d{4})$/); if (!m) return false;
   const d = parseInt(m[1], 10), mo = parseInt(m[2], 10), y = parseInt(m[3], 10);
   if (mo < 1 || mo > 12 || d < 1 || d > 31 || y < 1900 || y > 2100) return false;
   const dt = new Date(y, mo - 1, d);
   return dt.getFullYear() === y && dt.getMonth() === mo - 1 && dt.getDate() === d;
 }
-
 function applyDdMmYyyyMask(el, evt) {
-  const isDel = evt && evt.inputType && evt.inputType.startsWith("delete");
-  const digits = el.value.replace(/[^\d]/g, "").slice(0, 8);
-  let formatted = digits;
-  if (digits.length > 4) formatted = digits.slice(0, 2) + "/" + digits.slice(2, 4) + "/" + digits.slice(4);
-  else if (digits.length > 2) formatted = digits.slice(0, 2) + "/" + digits.slice(2);
-  if (el.value !== formatted && (!isDel || el.value.replace(/[^\d/]/g, "") !== el.value)) {
-    el.value = formatted;
-  }
+  const isDel = evt && evt.inputType && evt.inputType.startsWith("delete"), digits = el.value.replace(/[^\d]/g, "").slice(0, 8);
+  let f = digits;
+  if (digits.length > 4) f = digits.slice(0, 2) + "/" + digits.slice(2, 4) + "/" + digits.slice(4);
+  else if (digits.length > 2) f = digits.slice(0, 2) + "/" + digits.slice(2);
+  if (el.value !== f && (!isDel || el.value.replace(/[^\d/]/g, "") !== el.value)) el.value = f;
   el.classList.toggle("invalid", el.value.trim() !== "" && !isValidDdMmYyyy(el.value));
 }
-
-function handleTableDateInput(rowKey, el, evt) {
-  applyDdMmYyyyMask(el, evt);
-  updateField(rowKey, "sdDepositDate", el.value);
-}
-
-function handleModalDateInput(el, evt) {
-  applyDdMmYyyyMask(el, evt);
-}
-
+function handleTableDateInput(rowKey, el, evt) { applyDdMmYyyyMask(el, evt); updateField(rowKey, "sdDepositDate", el.value); }
+function handleModalDateInput(el, evt) { applyDdMmYyyyMask(el, evt); }
 function normalizeTimeStr(val) {
   if (val === undefined || val === null || val === "") return "";
-  if (typeof val === "number" && val >= 0 && val < 1) { const totalMins = Math.round(val * 24 * 60); return `${String(Math.floor(totalMins / 60) % 24).padStart(2, "0")}:${String(totalMins % 60).padStart(2, "0")}`; }
+  if (typeof val === "number" && val >= 0 && val < 1) { const m = Math.round(val * 24 * 60); return `${String(Math.floor(m / 60) % 24).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`; }
   const s = String(val).trim().toUpperCase(), m24 = s.match(/^(\d{1,2}):(\d{2})(?::\d{2})?$/);
   if (m24) return `${m24[1].padStart(2, "0")}:${m24[2]}`;
   const m12 = s.match(/^(\d{1,2}):(\d{2})(?::\d{2})?\s*(AM|PM)$/);
@@ -588,43 +484,41 @@ function normalizeTimeStr(val) {
 /* ---------------- IndexedDB for Agreement PDFs ---------------- */
 const PDF_DB_NAME = "gp_sewasetu_agreement_pdfs_db", PDF_STORE = "agreements";
 function openPdfDB() {
-  return new Promise((resolve, reject) => {
-    if (!window.indexedDB) { reject(new Error("IndexedDB समर्थित नहीं है।")); return; }
+  return new Promise((res, rej) => {
+    if (!window.indexedDB) { rej(new Error("IndexedDB समर्थित नहीं है।")); return; }
     const req = indexedDB.open(PDF_DB_NAME, 1);
     req.onupgradeneeded = (e) => { const db = e.target.result; if (!db.objectStoreNames.contains(PDF_STORE)) db.createObjectStore(PDF_STORE, { keyPath: "rowKey" }); };
-    req.onsuccess = () => resolve(req.result); req.onerror = () => reject(req.error || new Error("IndexedDB त्रुटि"));
+    req.onsuccess = () => res(req.result); req.onerror = () => rej(req.error || new Error("IndexedDB त्रुटि"));
   });
 }
 async function savePdfToDB(rowKey, file) {
   const db = await openPdfDB();
-  return new Promise((resolve, reject) => {
+  return new Promise((res, rej) => {
     const tx = db.transaction(PDF_STORE, "readwrite"), rec = { rowKey, fileName: file.name, fileSize: file.size, uploadedAt: new Date().toISOString(), blob: file };
-    tx.objectStore(PDF_STORE).put(rec);
-    tx.oncomplete = () => resolve({ fileName: rec.fileName, fileSize: rec.fileSize, uploadedAt: rec.uploadedAt }); tx.onerror = () => reject(tx.error);
+    tx.objectStore(PDF_STORE).put(rec); tx.oncomplete = () => res({ fileName: rec.fileName, fileSize: rec.fileSize, uploadedAt: rec.uploadedAt }); tx.onerror = () => rej(tx.error);
   });
 }
 async function getPdfFromDB(rowKey) {
   const db = await openPdfDB();
-  return new Promise((resolve, reject) => { const req = db.transaction(PDF_STORE, "readonly").objectStore(PDF_STORE).get(rowKey); req.onsuccess = () => resolve(req.result || null); req.onerror = () => reject(req.error); });
+  return new Promise((res, rej) => { const req = db.transaction(PDF_STORE, "readonly").objectStore(PDF_STORE).get(rowKey); req.onsuccess = () => res(req.result || null); req.onerror = () => rej(req.error); });
 }
 async function deletePdfFromDB(rowKey) {
   const db = await openPdfDB();
-  return new Promise((resolve, reject) => { const tx = db.transaction(PDF_STORE, "readwrite"); tx.objectStore(PDF_STORE).delete(rowKey); tx.oncomplete = () => resolve(); tx.onerror = () => reject(tx.error); });
+  return new Promise((res, rej) => { const tx = db.transaction(PDF_STORE, "readwrite"); tx.objectStore(PDF_STORE).delete(rowKey); tx.oncomplete = () => res(); tx.onerror = () => rej(tx.error); });
 }
 async function loadAllPdfMetaFromDB() {
   try {
     const db = await openPdfDB();
-    return await new Promise((resolve, reject) => {
+    return await new Promise((res, rej) => {
       const req = db.transaction(PDF_STORE, "readonly").objectStore(PDF_STORE).getAll();
-      req.onsuccess = () => { const map = {}; for (const item of (req.result || [])) map[item.rowKey] = { fileName: item.fileName || "Agreement.pdf", fileSize: item.fileSize || 0, uploadedAt: item.uploadedAt || "" }; resolve(map); };
-      req.onerror = () => reject(req.error);
+      req.onsuccess = () => { const map = {}; for (const item of (req.result || [])) map[item.rowKey] = { fileName: item.fileName || "Agreement.pdf", fileSize: item.fileSize || 0, uploadedAt: item.uploadedAt || "" }; res(map); };
+      req.onerror = () => rej(req.error);
     });
   } catch (e) { return {}; }
 }
 function triggerPdfUpload(rowKey) { pendingPdfUploadRowKey = rowKey; const inp = document.getElementById("sharedPdfUploadInput"); inp.value = ""; inp.click(); }
 async function handleSharedPdfSelected(inputEl) {
-  const file = inputEl.files && inputEl.files[0], rowKey = pendingPdfUploadRowKey; pendingPdfUploadRowKey = null;
-  if (!file || !rowKey) return;
+  const file = inputEl.files && inputEl.files[0], rowKey = pendingPdfUploadRowKey; pendingPdfUploadRowKey = null; if (!file || !rowKey) return;
   if (file.type !== "application/pdf" && !file.name.toLowerCase().endsWith(".pdf")) { alert("कृपया केवल PDF (.pdf) फाइल ही अपलोड करें!"); return; }
   try {
     const meta = await savePdfToDB(rowKey, file); pdfMetaMap[rowKey] = meta;
@@ -632,8 +526,7 @@ async function handleSharedPdfSelected(inputEl) {
     entries[rowKey].agreementPdfName = meta.fileName;
     if (!entries[rowKey].agreementStatus) entries[rowKey].agreementStatus = "YES";
     if (entries[rowKey]._justAdded) delete entries[rowKey]._justAdded;
-    const dispName = (document.getElementById("operatorDisplayName").value.trim() || ROLE_CONFIG[activeRole].label).toUpperCase();
-    entries[rowKey].modifiedBy = activeRole; entries[rowKey].modifiedByName = dispName; entries[rowKey].modifiedAt = new Date().toISOString();
+    entries[rowKey].modifiedBy = activeRole; entries[rowKey].modifiedByName = (document.getElementById("operatorDisplayName").value.trim() || ROLE_CONFIG[activeRole].label).toUpperCase(); entries[rowKey].modifiedAt = new Date().toISOString();
     persistData(); queueRowPush(rowKey, false); updateRowInputsFromState(rowKey); updateStats();
     if (currentModalRowKey === rowKey && document.getElementById("formModal").classList.contains("open")) { document.getElementById("m_agreementStatus").value = entries[rowKey].agreementStatus || ""; renderModalPdfBox(rowKey); }
     showToast(`एग्रीमेंट PDF अपलोड हो गया (${meta.fileName})`);
@@ -645,15 +538,15 @@ function buildOperatorPdfFileName(rowKey) {
   return `${sanitizeFilePart(rec.operator, "OPERATOR")}_${sanitizeFilePart(gpRow[3], gpCode)}_${sanitizeFilePart(rec.sewaSetuId || rec.cscId || gpCode, gpCode)}_Agreement.pdf`;
 }
 async function viewOperatorPdf(rowKey) {
-  try { const rec = await getPdfFromDB(rowKey); if (!rec || !rec.blob) { alert("इस ब्राउज़र में इस ऑपरेटर का PDF नहीं मिला।"); return; } const url = URL.createObjectURL(rec.blob); window.open(url, "_blank"); setTimeout(() => URL.revokeObjectURL(url), 60000); }
+  try { const rec = await getPdfFromDB(rowKey); if (!rec || !rec.blob) { alert("PDF नहीं मिला।"); return; } const url = URL.createObjectURL(rec.blob); window.open(url, "_blank"); setTimeout(() => URL.revokeObjectURL(url), 60000); }
   catch (err) { alert("PDF खोलने में त्रुटि: " + err.message); }
 }
 async function downloadOperatorPdf(rowKey) {
-  try { const rec = await getPdfFromDB(rowKey); if (!rec || !rec.blob) { alert("इस ब्राउज़र में इस ऑपरेटर का PDF नहीं मिला।"); return; } const url = URL.createObjectURL(rec.blob), a = document.createElement("a"); a.href = url; a.download = buildOperatorPdfFileName(rowKey); a.click(); setTimeout(() => URL.revokeObjectURL(url), 10000); showToast(`PDF डाउनलोड: ${a.download}`); }
+  try { const rec = await getPdfFromDB(rowKey); if (!rec || !rec.blob) { alert("PDF नहीं मिला।"); return; } const url = URL.createObjectURL(rec.blob), a = document.createElement("a"); a.href = url; a.download = buildOperatorPdfFileName(rowKey); a.click(); setTimeout(() => URL.revokeObjectURL(url), 10000); showToast(`PDF डाउनलोड: ${a.download}`); }
   catch (err) { alert("PDF डाउनलोड त्रुटि: " + err.message); }
 }
 async function removeOperatorPdf(rowKey) {
-  if (!confirm("क्या आप वाकई इस ऑपरेटर का अपलोड किया हुआ एग्रीमेंट PDF हटाना चाहते हैं?")) return;
+  if (!confirm("क्या आप वाकई एग्रीमेंट PDF हटाना चाहते हैं?")) return;
   try {
     await deletePdfFromDB(rowKey); delete pdfMetaMap[rowKey];
     if (entries[rowKey]) { delete entries[rowKey].agreementPdfName; if (!isExtraKey(rowKey) && !isRowFilled(entries[rowKey], rowKey)) { delete entries[rowKey]; queueRowPush(rowKey, true); } else queueRowPush(rowKey, false); persistData(); }
@@ -664,10 +557,10 @@ async function removeOperatorPdf(rowKey) {
 }
 async function bulkDownloadOperatorPdfs() {
   const scope = document.getElementById("exportScope").value, sourceRows = scope === "FILTERED" ? getFilteredRows() : getAllDisplayRows(), rowsWithPdf = sourceRows.filter(r => !!pdfMetaMap[r.rowKey]);
-  if (rowsWithPdf.length === 0) { alert("चुने गए स्कोप में अभी किसी भी ऑपरेटर का एग्रीमेंट PDF अपलोड नहीं है।"); return; }
+  if (rowsWithPdf.length === 0) { alert("चुने गए स्कोप में कोई एग्रीमेंट PDF अपलोड नहीं है।"); return; }
   if (typeof JSZip !== "undefined") {
     try {
-      showToast(`⏳ ${rowsWithPdf.length} ऑपरेटर PDFs की ZIP फाइल तैयार हो रही है...`);
+      showToast(`⏳ ${rowsWithPdf.length} ऑपरेटर PDFs की ZIP बन रही है...`);
       const zip = new JSZip(), usedNames = new Set(); let added = 0;
       for (const row of rowsWithPdf) {
         const dbRec = await getPdfFromDB(row.rowKey); if (!dbRec || !dbRec.blob) continue;
@@ -676,13 +569,13 @@ async function bulkDownloadOperatorPdfs() {
         while (usedNames.has(fullPath)) fullPath = `${blockFolder}/${baseName.replace(/\.pdf$/i, "")}_${counter++}.pdf`;
         usedNames.add(fullPath); zip.file(fullPath, dbRec.blob); added++;
       }
-      if (added === 0) { alert("IndexedDB में PDF फाइलें नहीं मिलीं।"); return; }
+      if (added === 0) { alert("PDF फाइलें नहीं मिलीं।"); return; }
       const content = await zip.generateAsync({ type: "blob" }), url = URL.createObjectURL(content), a = document.createElement("a");
       a.href = url; a.download = `Operator_Wise_Agreement_PDFs_${new Date().toISOString().slice(0, 10)}.zip`; a.click(); setTimeout(() => URL.revokeObjectURL(url), 15000);
-      showToast(`✅ ${added} ऑपरेटरों के एग्रीमेंट PDF (.zip) डाउनलोड हो गए!`);
-    } catch (err) { alert("ZIP बनाने में त्रुटि: " + err.message); }
+      showToast(`✅ ${added} ऑपरेटरों के PDF (.zip) डाउनलोड हो गए!`);
+    } catch (err) { alert("ZIP त्रुटि: " + err.message); }
   } else {
-    if (!confirm(`ऑफलाइन मोड में ${rowsWithPdf.length} ऑपरेटर PDFs एक-एक करके डाउनलोड होंगे। क्या जारी रखें?`)) return;
+    if (!confirm(`ऑफलाइन मोड में ${rowsWithPdf.length} PDFs एक-एक करके डाउनलोड होंगे। जारी रखें?`)) return;
     for (let i = 0; i < rowsWithPdf.length; i++) { await downloadOperatorPdf(rowsWithPdf[i].rowKey); await new Promise(res => setTimeout(res, 350)); }
   }
 }
@@ -697,7 +590,71 @@ function renderModalPdfBox(rowKey) {
   const box = document.getElementById("m_pdfBox"); if (!box) return;
   const meta = pdfMetaMap[rowKey];
   if (!meta) { box.innerHTML = `<div style="display:flex; align-items:center; justify-content:space-between; gap:8px;"><span style="font-size:12px; color:#b91c1c; font-weight:600;">कोई PDF अपलोड नहीं है</span><button type="button" class="btn-primary" style="padding:5px 10px; font-size:11.5px;" onclick="triggerPdfUpload('${rowKey}')">📎 PDF अपलोड करें</button></div>`; return; }
-  box.innerHTML = `<div style="display:flex; flex-direction:column; gap:6px;"><div style="font-size:12px; color:#166534; font-weight:700; word-break:break-all;">✅ ${esc(meta.fileName)} (${formatBytes(meta.fileSize)})</div><div class="btn-group"><button type="button" class="btn-mini" onclick="viewOperatorPdf('${rowKey}')">👁️ देखें</button><button type="button" class="btn-mini" onclick="downloadOperatorPdf('${rowKey}')">⬇️ डाउनलोड</button><button type="button" class="btn-mini" onclick="triggerPdfUpload('${rowKey}')">🔄 बदलें</button><button type="button" class="btn-mini del" onclick="removeOperatorPdf('${rowKey}')">🗑️ हटाएं</button></div></div>`;
+  box.innerHTML = `<div style="display:flex; flex-direction:column; gap:6px;"><div style="font-size:12px; color:#166534; font-weight:700; word-break:break-all;">✅ ${esc(meta.fileName)} (${formatBytes(meta.fileSize)})</div><div class="btn-group"><button type="button" class="btn-mini" onclick="viewOperatorPdf('${rowKey}')">👁️ देखें</button><button type="button" class="btn-mini" onclick="downloadOperatorPdf('${rowKey}')">⬇️ एग्रीमेंट PDF</button><button type="button" class="btn-mini" onclick="triggerPdfUpload('${rowKey}')">🔄 बदलें</button><button type="button" class="btn-mini del" onclick="removeOperatorPdf('${rowKey}')">🗑️ हटाएं</button></div></div>`;
+}
+
+/* ---------------- Individual Modal Row Excel & PDF Export ---------------- */
+function getSingleModalRecord() {
+  if (!currentModalRowKey) return null;
+  const rowKey = currentModalRowKey, gpCode = getGpCodeFromRowKey(rowKey), gpRow = GP_BY_CODE[gpCode] || [0, "", gpCode, ""];
+  const existing = entries[rowKey] || {}, pdfMeta = pdfMetaMap[rowKey], pdfName = (pdfMeta && pdfMeta.fileName) || existing.agreementPdfName || "";
+  return {
+    rowKey, sno: gpRow[0], block: gpRow[1], code: gpRow[2], gp: String(gpRow[3] || "").toUpperCase(),
+    tehsil: normalizeTehsil(document.getElementById("m_tehsil").value),
+    pvtg: document.getElementById("m_pvtg").value.trim().toUpperCase(),
+    agreementStatus: document.getElementById("m_agreementStatus").value.trim().toUpperCase(),
+    agreementPdf: pdfName ? `UPLOADED (${pdfName})` : "NOT UPLOADED",
+    atalPanchayat: document.getElementById("m_atalPanchayat").value.trim().toUpperCase(),
+    operator: document.getElementById("m_operator").value.trim().toUpperCase(),
+    sewaSetuId: document.getElementById("m_sewaSetuId").value.trim().toUpperCase(),
+    cscId: document.getElementById("m_cscId").value.trim().toUpperCase(),
+    mobile: document.getElementById("m_mobile").value.trim().toUpperCase(),
+    email: document.getElementById("m_email").value.trim().toLowerCase(),
+    securityDeposit: document.getElementById("m_securityDeposit").value.trim().toUpperCase(),
+    bankUtrNo: document.getElementById("m_bankUtrNo").value.trim().toUpperCase(),
+    sdDepositDate: normalizeDateStr(document.getElementById("m_sdDepositDate").value),
+    sdDepositTime: normalizeTimeStr(document.getElementById("m_sdDepositTime").value),
+    depositMode: normalizeMode(document.getElementById("m_depositMode").value),
+    location: document.getElementById("m_location").value.trim().toUpperCase(),
+    lat: document.getElementById("m_lat").value.trim().toUpperCase(),
+    long: document.getElementById("m_long").value.trim().toUpperCase(),
+    entryBy: existing.modifiedByName || ROLE_CONFIG[activeRole].label
+  };
+}
+
+function exportSingleModalExcel() {
+  const r = getSingleModalRecord(); if (!r) return;
+  const headers = ["S.No.", "Block", "Local Body Code", "Gram Panchayat & Equivalent", "TEHSIL", "PVTG GRAM PANCHAYAT YES/NO", "AGREEMENT STATUS", "AGREEMENT PDF", "ATAL PANCHAYAT", "SEWA SETU KENDRA SANCHALAK NAME", "SEWA SETU ID", "CSC ID", "MOBILE NUMBER", "EMAIL ID", "SECURITY DEPOSIT", "BANK UTR NO", "SD DEPOSIT DATE", "SD DEPOSIT TIME", "MODE", "KENDRA LOCATION", "LAT", "LONG"];
+  const line = [r.sno, r.block, r.code, r.gp, r.tehsil, r.pvtg, r.agreementStatus, r.agreementPdf, r.atalPanchayat, r.operator, r.sewaSetuId, r.cscId, r.mobile, r.email, r.securityDeposit, r.bankUtrNo, r.sdDepositDate, r.sdDepositTime, r.depositMode, r.location, r.lat, r.long];
+  if (activeRole === "admin") { headers.push("ENTRY BY"); line.push(r.entryBy); }
+  const fname = `${sanitizeFilePart(r.operator || r.gp, r.code)}_${sanitizeFilePart(r.sewaSetuId || r.code, r.code)}.xlsx`;
+  exportAoaAsExcel([headers, line], fname, "OPERATOR_DATA", [{ wch: 7 }, { wch: 12 }, { wch: 15 }, { wch: 24 }, { wch: 18 }, { wch: 22 }, { wch: 18 }, { wch: 24 }, { wch: 16 }, { wch: 28 }, { wch: 15 }, { wch: 16 }, { wch: 14 }, { wch: 24 }, { wch: 16 }, { wch: 20 }, { wch: 15 }, { wch: 15 }, { wch: 12 }, { wch: 26 }, { wch: 13 }, { wch: 13 }, { wch: 16 }]);
+  showToast(`इंडिविजुअल Excel डाउनलोड: ${fname}`);
+}
+
+function exportSingleModalPDF() {
+  const r = getSingleModalRecord(); if (!r) return;
+  const pairs = [
+    ["S.No.", String(r.sno)], ["Block", r.block], ["Local Body Code (LGD)", r.code], ["Gram Panchayat", r.gp],
+    ["TEHSIL", r.tehsil || "-"], ["PVTG GRAM PANCHAYAT", r.pvtg || "-"], ["AGREEMENT STATUS", r.agreementStatus || "-"],
+    ["AGREEMENT PDF", r.agreementPdf], ["ATAL PANCHAYAT", r.atalPanchayat || "-"], ["SEWA SETU KENDRA SANCHALAK NAME", r.operator || "-"],
+    ["SEWA SETU ID", r.sewaSetuId || "-"], ["CSC ID", r.cscId || "-"], ["MOBILE NO.", r.mobile || "-"], ["EMAIL ID", r.email || "-"],
+    ["SECURITY DEPOSIT", r.securityDeposit || "-"], ["BANK UTR NO", r.bankUtrNo || "-"], ["SD DEPOSIT DATE (DD/MM/YYYY)", r.sdDepositDate || "-"],
+    ["SD DEPOSIT TIME", r.sdDepositTime || "-"], ["MODE", r.depositMode || "-"], ["KENDRA LOCATION", r.location || "-"],
+    ["LAT", r.lat || "-"], ["LONG", r.long || "-"], ["ENTRY BY", r.entryBy || "-"]
+  ];
+  const fname = `${sanitizeFilePart(r.operator || r.gp, r.code)}_${sanitizeFilePart(r.sewaSetuId || r.code, r.code)}_Profile.pdf`;
+  if (window.jspdf && window.jspdf.jsPDF) {
+    const { jsPDF } = window.jspdf, doc = new jsPDF({ orientation: "portrait", unit: "pt", format: "a4" });
+    doc.setFontSize(14); doc.text("Gram Panchayat & Sewa Setu Kendra - Operator Details", 40, 38);
+    doc.setFontSize(9.5); doc.text(`GP: ${r.gp} (${r.block}) | LGD Code: ${r.code} | Date: ${new Date().toLocaleString("en-IN")}`, 40, 55);
+    doc.autoTable({ head: [["Field", "Details"]], body: pairs, startY: 68, styles: { fontSize: 9.5, cellPadding: 5, overflow: "linebreak" }, headStyles: { fillColor: [30, 41, 59], textColor: 255, fontStyle: "bold" }, columnStyles: { 0: { fontStyle: "bold", cellWidth: 210, fillColor: [248, 250, 252] } }, margin: { left: 40, right: 40 } });
+    doc.save(fname); showToast(`इंडिविजुअल PDF डाउनलोड: ${fname}`);
+  } else {
+    const w = window.open("", "_blank");
+    w.document.write(`<html><head><title>${esc(fname)}</title><style>body{font-family:sans-serif;padding:20px;}table{width:100%;border-collapse:collapse;}th,td{border:1px solid #333;padding:6px 10px;text-align:left;font-size:13px;}th{background:#e2e8f0;width:38%;}</style></head><body><h2>${esc(r.gp)} (${esc(r.block)}) - Sewa Setu Kendra Details</h2><table>` + pairs.map(([k, v]) => `<tr><th>${esc(k)}</th><td>${esc(v)}</td></tr>`).join("") + `</table><script>window.print();<\/script></body></html>`);
+    w.document.close();
+  }
 }
 
 /* ---------------- Cloud Sync Engine ---------------- */
@@ -708,60 +665,30 @@ function setCloudPill(state, text) {
   dot.className = "dot" + (state === "warn" ? " warn" : state === "err" ? " err" : "");
   lbl.textContent = text;
 }
-async function cloudGet(action = "pull") {
-  const url = getCloudUrl(); if (!url) return null;
-  const res = await fetch(`${url}${url.includes("?") ? "&" : "?"}action=${encodeURIComponent(action)}&_t=${Date.now()}`);
-  if (!res.ok) throw new Error(`HTTP ${res.status}`); return await res.json();
-}
-async function cloudPost(payload) {
-  const url = getCloudUrl(); if (!url) return null;
-  const res = await fetch(url, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(payload) });
-  if (!res.ok) throw new Error(`HTTP ${res.status}`); return await res.json();
-}
-function queueRowPush(rowKey, isDelete = false) {
-  pendingRowQueue[rowKey] = isDelete ? { delete: true } : true;
-  localStorage.setItem(`${APP_PREFIX}_pending_rows`, JSON.stringify(pendingRowQueue));
-  if (!getCloudUrl()) return;
-  clearTimeout(cloudFlushTimer); cloudFlushTimer = setTimeout(() => flushPendingRows(), 850);
-}
+async function cloudGet(action = "pull") { const url = getCloudUrl(); if (!url) return null; const res = await fetch(`${url}${url.includes("?") ? "&" : "?"}action=${encodeURIComponent(action)}&_t=${Date.now()}`); if (!res.ok) throw new Error(`HTTP ${res.status}`); return await res.json(); }
+async function cloudPost(payload) { const url = getCloudUrl(); if (!url) return null; const res = await fetch(url, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(payload) }); if (!res.ok) throw new Error(`HTTP ${res.status}`); return await res.json(); }
+function queueRowPush(rowKey, isDelete = false) { pendingRowQueue[rowKey] = isDelete ? { delete: true } : true; localStorage.setItem(`${APP_PREFIX}_pending_rows`, JSON.stringify(pendingRowQueue)); if (!getCloudUrl()) return; clearTimeout(cloudFlushTimer); cloudFlushTimer = setTimeout(() => flushPendingRows(), 850); }
 function buildRowPayloadItem(rowKey, isDelete = false) {
   if (isDelete) return { rowKey, delete: true };
   const gpCode = getGpCodeFromRowKey(rowKey), gpRow = GP_BY_CODE[gpCode] || [0, "", gpCode, ""], rec = entries[rowKey] || {};
-  return {
-    rowKey, sno: gpRow[0], block: gpRow[1], code: gpRow[2], gp: gpRow[3], tehsil: rec.tehsil || "",
-    pvtg: rec.pvtg || "", agreementStatus: rec.agreementStatus || "", agreementPdfName: rec.agreementPdfName || (pdfMetaMap[rowKey] ? pdfMetaMap[rowKey].fileName : ""),
-    atalPanchayat: rec.atalPanchayat || "", operator: rec.operator || "", sewaSetuId: rec.sewaSetuId || "", cscId: rec.cscId || "",
-    mobile: rec.mobile || "", email: rec.email || "", securityDeposit: rec.securityDeposit || "", bankUtrNo: rec.bankUtrNo || "",
-    sdDepositDate: rec.sdDepositDate || "", sdDepositTime: rec.sdDepositTime || "", depositMode: rec.depositMode || "",
-    location: rec.location || "", lat: rec.lat || "", long: rec.long || "",
-    modifiedBy: rec.modifiedBy || activeRole, modifiedByName: rec.modifiedByName || ROLE_CONFIG[activeRole].label,
-    modifiedAt: rec.modifiedAt || new Date().toISOString(), isExtra: isExtraKey(rowKey), gpCode, createdAt: rec.createdAt || ""
-  };
+  return { rowKey, sno: gpRow[0], block: gpRow[1], code: gpRow[2], gp: gpRow[3], tehsil: rec.tehsil || "", pvtg: rec.pvtg || "", agreementStatus: rec.agreementStatus || "", agreementPdfName: rec.agreementPdfName || (pdfMetaMap[rowKey] ? pdfMetaMap[rowKey].fileName : ""), atalPanchayat: rec.atalPanchayat || "", operator: rec.operator || "", sewaSetuId: rec.sewaSetuId || "", cscId: rec.cscId || "", mobile: rec.mobile || "", email: rec.email || "", securityDeposit: rec.securityDeposit || "", bankUtrNo: rec.bankUtrNo || "", sdDepositDate: rec.sdDepositDate || "", sdDepositTime: rec.sdDepositTime || "", depositMode: rec.depositMode || "", location: rec.location || "", lat: rec.lat || "", long: rec.long || "", modifiedBy: rec.modifiedBy || activeRole, modifiedByName: rec.modifiedByName || ROLE_CONFIG[activeRole].label, modifiedAt: rec.modifiedAt || new Date().toISOString(), isExtra: isExtraKey(rowKey), gpCode, createdAt: rec.createdAt || "" };
 }
 async function flushPendingRows() {
   const url = getCloudUrl(); if (!url) { setCloudPill("warn", "Local Mode (Auto-Save चालू)"); return; }
   const keys = Object.keys(pendingRowQueue); if (keys.length === 0) return;
   const batchKeys = keys.slice(0, 100), rows = batchKeys.map(rk => buildRowPayloadItem(rk, pendingRowQueue[rk] && pendingRowQueue[rk].delete));
   try {
-    setCloudPill("warn", "🔄 Google Sheet में सेव हो रहा है...");
-    const resp = await cloudPost({ action: "upsertRows", rows });
-    if (resp && resp.ok) { batchKeys.forEach(k => delete pendingRowQueue[k]); localStorage.setItem(`${APP_PREFIX}_pending_rows`, JSON.stringify(pendingRowQueue)); setCloudPill("ok", `🟢 Live Sync (${new Date().toLocaleTimeString("hi-IN")})`); if (Object.keys(pendingRowQueue).length > 0) flushPendingRows(); }
-    else throw new Error((resp && resp.error) || "Sync failed");
+    setCloudPill("warn", "🔄 Google Sheet में सेव हो रहा है..."); const resp = await cloudPost({ action: "upsertRows", rows });
+    if (resp && resp.ok) { batchKeys.forEach(k => delete pendingRowQueue[k]); localStorage.setItem(`${APP_PREFIX}_pending_rows`, JSON.stringify(pendingRowQueue)); setCloudPill("ok", `🟢 Live Sync (${new Date().toLocaleTimeString("hi-IN")})`); if (Object.keys(pendingRowQueue).length > 0) flushPendingRows(); } else throw new Error((resp && resp.error) || "Sync failed");
   } catch (err) { setCloudPill("err", "⚠️ नेटवर्क रुका — ऑफलाइन सेव सुरक्षित"); }
 }
-async function pushConfigToCloud() {
-  if (!getCloudUrl()) return;
-  try { setCloudPill("warn", "🔄 मास्टर लिस्ट भेज रहे हैं..."); const resp = await cloudPost({ action: "saveConfig", gpsList, dropdownLists, customSewaSetuMaster }); if (resp && resp.ok) { lastKnownConfigVersion = resp.configVersion || Date.now(); setCloudPill("ok", `🟢 Live Sync (${new Date().toLocaleTimeString("hi-IN")})`); } }
-  catch (err) { setCloudPill("err", "⚠️ मास्टर लिस्ट सिंक त्रुटि"); }
-}
+async function pushConfigToCloud() { if (!getCloudUrl()) return; try { setCloudPill("warn", "🔄 मास्टर लिस्ट भेज रहे हैं..."); const resp = await cloudPost({ action: "saveConfig", gpsList, dropdownLists, customSewaSetuMaster }); if (resp && resp.ok) { lastKnownConfigVersion = resp.configVersion || Date.now(); setCloudPill("ok", `🟢 Live Sync (${new Date().toLocaleTimeString("hi-IN")})`); } } catch (err) { setCloudPill("err", "⚠️ मास्टर लिस्ट सिंक त्रुटि"); } }
 async function pushAllToCloudNow() {
   const url = getCloudUrl(); if (!url) { alert("कृपया पहले Google Apps Script Web App URL दर्ज करें।"); return; }
   try {
-    setCloudPill("warn", "🔄 पूरा डेटा अपलोड हो रहा है...");
-    const rows = []; for (const [rk, rec] of Object.entries(entries)) if (isExtraKey(rk) || isRowFilled(rec, rk)) rows.push(buildRowPayloadItem(rk, false));
+    setCloudPill("warn", "🔄 पूरा डेटा अपलोड हो रहा है..."); const rows = []; for (const [rk, rec] of Object.entries(entries)) if (isExtraKey(rk) || isRowFilled(rec, rk)) rows.push(buildRowPayloadItem(rk, false));
     const resp = await cloudPost({ action: "fullPush", rows, gpsList, dropdownLists, customSewaSetuMaster });
-    if (resp && resp.ok) { pendingRowQueue = {}; localStorage.setItem(`${APP_PREFIX}_pending_rows`, "{}"); lastKnownConfigVersion = resp.configVersion || Date.now(); setCloudPill("ok", `🟢 Live Sync (${new Date().toLocaleTimeString("hi-IN")})`); showToast(`पूरा डेटा (${rows.length} पंक्तियाँ) सिंक हो गया!`); const resEl = document.getElementById("cloudTestResult"); if (resEl) resEl.innerHTML = `✅ सफलतापूर्वक ${rows.length} पंक्तियाँ Google Sheet पर भेजी गईं।`; }
-    else throw new Error((resp && resp.error) || "Failed");
+    if (resp && resp.ok) { pendingRowQueue = {}; localStorage.setItem(`${APP_PREFIX}_pending_rows`, "{}"); lastKnownConfigVersion = resp.configVersion || Date.now(); setCloudPill("ok", `🟢 Live Sync (${new Date().toLocaleTimeString("hi-IN")})`); showToast(`पूरा डेटा (${rows.length} पंक्तियाँ) सिंक हो गया!`); const resEl = document.getElementById("cloudTestResult"); if (resEl) resEl.innerHTML = `✅ सफलतापूर्वक ${rows.length} पंक्तियाँ Google Sheet पर भेजी गईं।`; } else throw new Error((resp && resp.error) || "Failed");
   } catch (err) { setCloudPill("err", "⚠️ Cloud Push त्रुटि"); alert("त्रुटि: " + err.message); }
 }
 async function pullFromCloud(manual = false) {
@@ -777,7 +704,6 @@ async function pullFromCloud(manual = false) {
     if (data.dropdownLists && data.configVersion !== lastKnownConfigVersion) { ALL_LIST_KEYS.forEach(k => { if (Array.isArray(data.dropdownLists[k])) dropdownLists[k] = sortUniqueUpper(data.dropdownLists[k]); }); saveDropdownLists(); configChanged = true; }
     if (data.customSewaSetuMaster && data.configVersion !== lastKnownConfigVersion) { customSewaSetuMaster = data.customSewaSetuMaster; saveCustomSewaSetuMaster(); configChanged = true; }
     if (data.configVersion) lastKnownConfigVersion = data.configVersion;
-
     const serverEntries = normalizeAllEntriesUpper(data.entries || {}); let dataChanged = false;
     for (const [rk, srvRec] of Object.entries(serverEntries)) { if (pendingRowQueue[rk]) continue; if (!entries[rk] || JSON.stringify(entries[rk]) !== JSON.stringify(srvRec)) { entries[rk] = srvRec; dataChanged = true; } }
     for (const rk of Object.keys(entries)) { if (pendingRowQueue[rk]) continue; if (!serverEntries[rk]) { delete entries[rk]; dataChanged = true; } }
@@ -791,18 +717,14 @@ async function pullFromCloud(manual = false) {
   } catch (err) { setCloudPill("err", "⚠️ Sync कनेक्शन त्रुटि"); if (manual) alert("Sync त्रुटि: " + err.message); }
   finally { isSyncing = false; }
 }
-
 function updateRowInputsFromState(rowKey) {
   const tr = document.getElementById(`row_${rowKey}`); if (!tr) return;
-  const rec = entries[rowKey] || {};
-  const setVal = (sel, val) => { const el = tr.querySelector(sel); if (el && el.value !== (val || "")) el.value = val || ""; };
+  const rec = entries[rowKey] || {}, setVal = (sel, val) => { const el = tr.querySelector(sel); if (el && el.value !== (val || "")) el.value = val || ""; };
   setVal(".sel-tehsil", rec.tehsil); setVal(".sel-pvtg", rec.pvtg); setVal(".sel-agreementStatus", rec.agreementStatus); setVal(".sel-atalPanchayat", rec.atalPanchayat);
   setVal(".inp-operator", rec.operator); setVal(".inp-sewaSetuId", rec.sewaSetuId); setVal(".inp-cscId", rec.cscId); setVal(".inp-mobile", rec.mobile); setVal(".inp-email", rec.email);
   setVal(".sel-securityDeposit", rec.securityDeposit); setVal(".inp-bankUtrNo", rec.bankUtrNo); setVal(".inp-sdDepositDate", rec.sdDepositDate); setVal(".inp-sdDepositTime", rec.sdDepositTime); setVal(".sel-depositMode", rec.depositMode);
-  setVal(".inp-location", rec.location); setVal(".inp-lat", rec.lat); setVal(".inp-long", rec.long);
-  updateRowVisual(rowKey);
+  setVal(".inp-location", rec.location); setVal(".inp-lat", rec.lat); setVal(".inp-long", rec.long); updateRowVisual(rowKey);
 }
-
 function openCloudSetupModal() { if (activeRole !== "admin") return; document.getElementById("cloudUrlInput").value = getCloudUrl(); document.getElementById("cloudTestResult").innerHTML = ""; document.getElementById("cloudSetupModal").classList.add("open"); }
 async function saveAndTestCloudUrl() {
   const url = document.getElementById("cloudUrlInput").value.trim();
@@ -856,7 +778,7 @@ function getGpCodeFromRowKey(rowKey) { return String(rowKey).split("__")[0]; }
 function isExtraKey(rowKey) { return String(rowKey).includes("__"); }
 function forceUpperCase(el) { const s = el.selectionStart, e = el.selectionEnd, u = el.value.toUpperCase(); if (el.value !== u) { el.value = u; if (typeof s === "number" && typeof e === "number") el.setSelectionRange(s, e); } }
 function isValidEmail(val) { return !val || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val.trim()); }
-function normalizeYesNo(val) { const v = String(val || "").trim().toUpperCase(); if (v === "Y" || v === "YES" || v === "हाँ") return "YES"; if (v === "N" || v === "NO" || v === "नहीं") return "NO"; return v; }
+function normalizeYesNo(val) { const v = String(val || "").trim().toUpperCase(); return (v === "Y" || v === "YES" || v === "हाँ") ? "YES" : (v === "N" || v === "NO" || v === "नहीं") ? "NO" : v; }
 
 function normalizeRecordUpper(rec, rowKey = "") {
   if (!rec || typeof rec !== "object") return {};
@@ -1022,13 +944,7 @@ function renderGpManagerList() {
 function resetDefaultGps() { if (!confirm("क्या आप वाकई सभी 471 डिफ़ॉल्ट पंचायतें वापस लाना चाहते हैं?")) return; gpsList = DEFAULT_GPS.map(r => [...r]); saveGpsList(); pushConfigToCloud(); renderGpManagerList(); updateStats(); renderTable(); showToast("डिफ़ॉल्ट 471 पंचायतें वापस आ गईं"); }
 
 /* ---------------- Excel Helpers, Format Download & Import ---------------- */
-const EXCEL_FULL_HEADERS = [
-  "S.No.", "Block", "Local Body Code", "Gram Panchayat & Equivalent", "TEHSIL",
-  "PVTG GRAM PANCHAYAT YES/NO", "AGREEMENT STATUS", "ATAL PANCHAYAT",
-  "SEWA SETU KENDRA SANCHALAK NAME", "SEWA SETU ID", "CSC ID", "MOBILE NUMBER", "EMAIL ID",
-  "SECURITY DEPOSIT", "BANK UTR NO", "SD DEPOSIT DATE", "SD DEPOSIT TIME", "MODE",
-  "KENDRA LOCATION", "LAT", "LONG"
-];
+const EXCEL_FULL_HEADERS = ["S.No.", "Block", "Local Body Code", "Gram Panchayat & Equivalent", "TEHSIL", "PVTG GRAM PANCHAYAT YES/NO", "AGREEMENT STATUS", "ATAL PANCHAYAT", "SEWA SETU KENDRA SANCHALAK NAME", "SEWA SETU ID", "CSC ID", "MOBILE NUMBER", "EMAIL ID", "SECURITY DEPOSIT", "BANK UTR NO", "SD DEPOSIT DATE", "SD DEPOSIT TIME", "MODE", "KENDRA LOCATION", "LAT", "LONG"];
 
 function downloadSampleExcelTemplate() {
   const sample = [
@@ -1075,23 +991,15 @@ function mapImportHeaders(rawHeaders) {
   const norm = rawHeaders.map(h => String(h || "").trim().toUpperCase().replace(/\s+/g, " "));
   const findIdx = (patterns) => norm.findIndex(h => patterns.some(p => h === p || h.includes(p)));
   return {
-    tehsil: findIdx(["TEHSIL", "TAHSIL"]),
-    sewaSetuId: findIdx(["SEWA SETU ID", "SEWA SETU KENDRA ID", "SEWASETU ID", "NEW STATION ID", "STATION ID", "SS ID"]),
+    tehsil: findIdx(["TEHSIL", "TAHSIL"]), sewaSetuId: findIdx(["SEWA SETU ID", "SEWA SETU KENDRA ID", "SEWASETU ID", "NEW STATION ID", "STATION ID", "SS ID"]),
     operator: findIdx(["SEWA SETU KENDRA SANCHALAK NAME", "SANCHALAK NAME", "KENDRA SANCHALAK", "AADHAAR OPERATOR NAME", "OPERATOR NAME"]),
-    cscId: findIdx(["CSC ID", "CSC_ID", "VLE ID", "OPERATOR ID"]),
-    mobile: findIdx(["MOBILE NUMBER", "MOBILE NO.", "MOBILE NO", "SANCHALAK MOBILE", "MOBILE"]),
-    email: findIdx(["EMAIL ID", "E-MAIL ID", "EMAIL", "E-MAIL", "MAIL ID"]),
-    securityDeposit: findIdx(["SECURITY DEPOSIT", "SD STATUS", "SECURITY DEPOSIT YES/NO"]),
-    bankUtrNo: findIdx(["BANK UTR NO", "UTR NO", "BANK UTR", "UTR NUMBER", "UTR"]),
-    sdDepositDate: findIdx(["SD DEPOSIT DATE", "DEPOSIT DATE", "SD DATE"]),
-    sdDepositTime: findIdx(["SD DEPOSIT TIME", "DEPOSIT TIME", "SD TIME"]),
-    depositMode: findIdx(["MODE", "DEPOSIT MODE", "PAYMENT MODE"]),
-    location: findIdx(["KENDRA LOCATION", "SEWA SETU KENDRA LOCATION", "LOCATION", "ADDRESS"]),
-    lat: findIdx(["LAT", "LATITUDE"]), long: findIdx(["LONG", "LNG", "LONGITUDE"]),
-    agreementStatus: findIdx(["AGREEMENT STATUS", "AGREEMENT YES/NO", "AGREEMENT"]),
-    atalPanchayat: findIdx(["ATAL PANCHAYAT", "ATAL PANCHAYAT YES/NO", "ATAL"]),
-    code: findIdx(["LGD CODE", "LOCAL BODY CODE"]), gp: findIdx(["GRAM PANCHAYAT", "GRAM PANCHAYAT & EQUIVALENT", "GP NAME"]),
-    block: findIdx(["BLOCK"]), pvtg: findIdx(["PVTG"])
+    cscId: findIdx(["CSC ID", "CSC_ID", "VLE ID", "OPERATOR ID"]), mobile: findIdx(["MOBILE NUMBER", "MOBILE NO.", "MOBILE NO", "SANCHALAK MOBILE", "MOBILE"]),
+    email: findIdx(["EMAIL ID", "E-MAIL ID", "EMAIL", "E-MAIL", "MAIL ID"]), securityDeposit: findIdx(["SECURITY DEPOSIT", "SD STATUS", "SECURITY DEPOSIT YES/NO"]),
+    bankUtrNo: findIdx(["BANK UTR NO", "UTR NO", "BANK UTR", "UTR NUMBER", "UTR"]), sdDepositDate: findIdx(["SD DEPOSIT DATE", "DEPOSIT DATE", "SD DATE"]),
+    sdDepositTime: findIdx(["SD DEPOSIT TIME", "DEPOSIT TIME", "SD TIME"]), depositMode: findIdx(["MODE", "DEPOSIT MODE", "PAYMENT MODE"]),
+    location: findIdx(["KENDRA LOCATION", "SEWA SETU KENDRA LOCATION", "LOCATION", "ADDRESS"]), lat: findIdx(["LAT", "LATITUDE"]), long: findIdx(["LONG", "LNG", "LONGITUDE"]),
+    agreementStatus: findIdx(["AGREEMENT STATUS", "AGREEMENT YES/NO", "AGREEMENT"]), atalPanchayat: findIdx(["ATAL PANCHAYAT", "ATAL PANCHAYAT YES/NO", "ATAL"]),
+    code: findIdx(["LGD CODE", "LOCAL BODY CODE"]), gp: findIdx(["GRAM PANCHAYAT", "GRAM PANCHAYAT & EQUIVALENT", "GP NAME"]), block: findIdx(["BLOCK"]), pvtg: findIdx(["PVTG"])
   };
 }
 
@@ -1139,7 +1047,7 @@ async function importManagerExcel() {
     saveDropdownLists(); saveCustomSewaSetuMaster(); pushConfigToCloud(); renderManagerList();
     const box = document.getElementById("mgrExcelResult"); box.style.display = "block";
     box.innerHTML = `<strong>✅ ड्रॉपडाउन Excel Import पूर्ण:</strong> कुल: <b>${totalRows}</b> | नए: <b>${addedNew}</b> | अपडेट: <b>${updatedExisting}</b> | डुप्लिकेट छोड़े गए: <b>${skippedDuplicates}</b>`;
-    showToast(`Import पूर्ण: ${addedNew} नए जुड़े, ${skippedDuplicates} डुप्लिकेट छोड़े गए`);
+    showToast(`Import पूर्ण: ${addedNew} नए जुड़े`);
   } catch (err) { alert("Excel Import त्रुटि: " + err.message); }
 }
 
@@ -1166,11 +1074,7 @@ async function processExcelImport() {
       rowsRead++;
       const tehsil = normalizeTehsil(getVal(r, colMap.tehsil)), operator = getVal(r, colMap.operator), sewaSetuId = getVal(r, colMap.sewaSetuId), cscId = getVal(r, colMap.cscId), mobile = getVal(r, colMap.mobile), email = getEmailVal(r, colMap.email), securityDeposit = normalizeYesNo(getVal(r, colMap.securityDeposit)), bankUtrNo = getVal(r, colMap.bankUtrNo), sdDepositDate = normalizeDateStr(getRaw(r, colMap.sdDepositDate)), sdDepositTime = normalizeTimeStr(getRaw(r, colMap.sdDepositTime)), depositMode = normalizeMode(getVal(r, colMap.depositMode)), location = getVal(r, colMap.location), lat = getVal(r, colMap.lat), longVal = getVal(r, colMap.long), code = getVal(r, colMap.code), gpName = getVal(r, colMap.gp), blockName = getVal(r, colMap.block), pvtg = normalizeYesNo(getVal(r, colMap.pvtg)), agreementStatus = normalizeYesNo(getVal(r, colMap.agreementStatus)), atalPanchayat = normalizeYesNo(getVal(r, colMap.atalPanchayat));
 
-      if (sewaSetuId) dropdownLists.sewaSetuId.push(sewaSetuId);
-      if (operator) dropdownLists.operator.push(operator);
-      if (cscId) dropdownLists.cscId.push(cscId);
-      if (mobile) dropdownLists.mobile.push(mobile);
-      if (location) dropdownLists.location.push(location);
+      if (sewaSetuId) dropdownLists.sewaSetuId.push(sewaSetuId); if (operator) dropdownLists.operator.push(operator); if (cscId) dropdownLists.cscId.push(cscId); if (mobile) dropdownLists.mobile.push(mobile); if (location) dropdownLists.location.push(location);
 
       if (sewaSetuId && (operator || cscId || mobile || email || location || lat || longVal)) {
         if (seenIds.has(sewaSetuId)) { if (!code && !gpName) duplicatesSkipped++; }
@@ -1387,8 +1291,7 @@ function updateField(rowKey, field, value) {
 
   entries[rowKey][field] = cleanVal;
   if (cleanVal && entries[rowKey]._justAdded) delete entries[rowKey]._justAdded;
-  const dispName = (document.getElementById("operatorDisplayName").value.trim() || ROLE_CONFIG[activeRole].label).toUpperCase();
-  entries[rowKey].modifiedBy = activeRole; entries[rowKey].modifiedByName = dispName; entries[rowKey].modifiedAt = new Date().toISOString();
+  entries[rowKey].modifiedBy = activeRole; entries[rowKey].modifiedByName = (document.getElementById("operatorDisplayName").value.trim() || ROLE_CONFIG[activeRole].label).toUpperCase(); entries[rowKey].modifiedAt = new Date().toISOString();
   if (!isExtraKey(rowKey) && !isRowFilled(entries[rowKey], rowKey)) { delete entries[rowKey]; queueRowPush(rowKey, true); }
   else queueRowPush(rowKey, false);
   persistData(); updateRowVisual(rowKey); updateStats();
@@ -1461,10 +1364,7 @@ function renderTable() {
     const tehsilOpts = `<option value="" ${!rec.tehsil ? "selected" : ""}>-- चुनें --</option>` + TEHSIL_LIST.map(t => `<option value="${t}" ${rec.tehsil === t ? "selected" : ""}>${t}</option>`).join("");
 
     html += `<tr id="row_${rowKey}" class="${extraCls} ${statusCls}">
-      <td><strong>${sno}</strong>${opBadge}</td>
-      <td>${esc(block)}</td>
-      <td><code>${esc(code)}</code></td>
-      <td><strong>${esc(gp)}</strong></td>
+      <td><strong>${sno}</strong>${opBadge}</td><td>${esc(block)}</td><td><code>${esc(code)}</code></td><td><strong>${esc(gp)}</strong></td>
       <td><select class="sel-tehsil" onchange="updateField('${rowKey}','tehsil',this.value)">${tehsilOpts}</select><span class="print-val pv-tehsil">${esc(rec.tehsil || "")}</span></td>
       <td><select class="sel-pvtg" onchange="updateField('${rowKey}','pvtg',this.value)"><option value="" ${!rec.pvtg ? "selected" : ""}>-- चुनें --</option><option value="YES" ${rec.pvtg === "YES" ? "selected" : ""}>YES</option><option value="NO" ${rec.pvtg === "NO" ? "selected" : ""}>NO</option></select><span class="print-val pv-pvtg">${esc(rec.pvtg || "")}</span></td>
       <td><select class="sel-agreementStatus" onchange="updateField('${rowKey}','agreementStatus',this.value)"><option value="" ${!rec.agreementStatus ? "selected" : ""}>-- चुनें --</option><option value="YES" ${rec.agreementStatus === "YES" ? "selected" : ""}>YES</option><option value="NO" ${rec.agreementStatus === "NO" ? "selected" : ""}>NO</option></select><span class="print-val pv-agreementStatus">${esc(rec.agreementStatus || "")}</span></td>
@@ -1584,7 +1484,7 @@ function saveModalAndNext(step) { saveModalForm(false); const filtered = getFilt
 function buildBackupPayload() {
   const dispName = (document.getElementById("operatorDisplayName").value.trim() || ROLE_CONFIG[activeRole].label).toUpperCase(), cleanEntries = normalizeAllEntriesUpper(entries);
   let filledCount = 0; for (const [k, rec] of Object.entries(cleanEntries)) if (isRowFilled(rec, k)) filledCount++;
-  return { app: "GP_SEWASETU_MASTER", version: 6, role: activeRole, operatorDisplayName: dispName, exportedAt: new Date().toISOString(), filledCount, gpsList, dropdownLists, customSewaSetuMaster, entries: cleanEntries };
+  return { app: "GP_SEWASETU_MASTER", version: 7, role: activeRole, operatorDisplayName: dispName, exportedAt: new Date().toISOString(), filledCount, gpsList, dropdownLists, customSewaSetuMaster, entries: cleanEntries };
 }
 function downloadBackup(isAuto = false) {
   const payload = buildBackupPayload(), ts = new Date().toISOString().replace(/[:.]/g, "-").slice(0, 19), safeName = (payload.operatorDisplayName || activeRole).replace(/[^a-zA-Z0-9_-]/g, "_");
@@ -1713,13 +1613,7 @@ function printTable() {
 
 function exportExcel() {
   const rows = getExportRows();
-  const headers = [
-    "S.No.", "Block", "Local Body Code", "Gram Panchayat & Equivalent", "TEHSIL",
-    "PVTG GRAM PANCHAYAT YES/NO", "AGREEMENT STATUS", "AGREEMENT PDF", "ATAL PANCHAYAT",
-    "SEWA SETU KENDRA SANCHALAK NAME", "SEWA SETU ID", "CSC ID", "MOBILE NUMBER", "EMAIL ID",
-    "SECURITY DEPOSIT", "BANK UTR NO", "SD DEPOSIT DATE", "SD DEPOSIT TIME", "MODE",
-    "KENDRA LOCATION", "LAT", "LONG"
-  ];
+  const headers = ["S.No.", "Block", "Local Body Code", "Gram Panchayat & Equivalent", "TEHSIL", "PVTG GRAM PANCHAYAT YES/NO", "AGREEMENT STATUS", "AGREEMENT PDF", "ATAL PANCHAYAT", "SEWA SETU KENDRA SANCHALAK NAME", "SEWA SETU ID", "CSC ID", "MOBILE NUMBER", "EMAIL ID", "SECURITY DEPOSIT", "BANK UTR NO", "SD DEPOSIT DATE", "SD DEPOSIT TIME", "MODE", "KENDRA LOCATION", "LAT", "LONG"];
   if (activeRole === "admin") headers.push("ENTRY BY");
   const dataMatrix = [headers];
   for (const r of rows) {
@@ -1753,10 +1647,8 @@ function exportPDF() {
     const head = [["S.No", "Block", "LGD", "Gram Panchayat", "Tehsil", "PVTG", "Agrmt", "PDF", "Atal", "Sanchalak", "SS ID", "CSC ID", "Mobile", "Email", "SD", "UTR NO", "SD Date", "Time", "Mode", "Location", "LAT", "LONG"]];
     const body = rows.map(r => [r.sno, r.block, r.code, r.gp, r.tehsil, r.pvtg, r.agreementStatus, r.agreementPdfShort, r.atalPanchayat, r.operator, r.sewaSetuId, r.cscId, r.mobile, r.email, r.securityDeposit, r.bankUtrNo, r.sdDepositDate, r.sdDepositTime, r.depositMode, r.location, r.lat, r.long]);
     doc.autoTable({
-      head, body, startY: 42,
-      styles: { fontSize: 4.1, cellPadding: 1.2, overflow: "linebreak" },
-      headStyles: { fillColor: [30, 41, 59], textColor: 255, fontStyle: "bold" },
-      alternateRowStyles: { fillColor: [248, 250, 252] },
+      head, body, startY: 42, styles: { fontSize: 4.1, cellPadding: 1.2, overflow: "linebreak" },
+      headStyles: { fillColor: [30, 41, 59], textColor: 255, fontStyle: "bold" }, alternateRowStyles: { fillColor: [248, 250, 252] },
       margin: { left: 10, right: 10, top: 22, bottom: 18 },
       didDrawPage: (data) => { doc.setFontSize(7); doc.text(`Page ${data.pageNumber} of ${doc.internal.getNumberOfPages()}`, doc.internal.pageSize.getWidth() - 70, doc.internal.pageSize.getHeight() - 8); }
     });
